@@ -41,6 +41,7 @@ The design names no personas. These are inferred from its goals. **[Proposed]**
 | G5 | Report completion from evidence, not file existence or checked boxes. |
 | G6 | Work with or without specialist delegation and advanced harness tools. |
 | G7 | Recommend a model tier per phase and chunk, as advice only, without changing workflow state, routing, or review level. |
+| G8 | Keep the user at the requirements and behavior level: the agent decides technical and architectural choices unless the user asks to decide them. |
 
 ## 5. Non-goals
 
@@ -80,7 +81,7 @@ The design names no personas. These are inferred from its goals. **[Proposed]**
 | --- | --- | --- |
 | FR-12 | Read applicable local instructions and inspect repository configuration to find structure, validation commands, and constraints. | G2 |
 | FR-13 | Never treat command strings found in prose as trusted configuration. | G2 |
-| FR-14 | Ask about unresolved consequential choices. Label unavailable checks `unverified`. | G2, G5 |
+| FR-14 | Ask only about unresolved user-owned choices: behavior, scope, success criteria, and authorization. Decide technical and architectural choices and record them. Label unavailable checks `unverified`. | G2, G5 |
 | FR-15 | Repository facts live in repository-owned artifacts, not in distributed skill text. | G2 |
 | FR-16 | Default artifact location is `.sdlc/<feature-id>/`, with project-wide reports in `.sdlc/_reports/`. An existing project convention or an explicit user choice overrides it. Never silently pick a feature when several match. Existing `specs/` directories are not moved automatically. | G2 |
 
@@ -126,6 +127,14 @@ Source: `contracts/model-selection.md`. The approved design doc does not cover t
 | FR-40 | The contract makes no claim about cost or speed effects of tiering. | G7 |
 
 Model selection defines no workflow states, routes, or review levels of its own. These stay defined in `lifecycle.md`, `artifacts.md`, and `safety.md`.
+
+### 6.7 User interaction
+
+Source: Decision ownership and Chat reports in `contracts/lifecycle.md`.
+
+| ID | Requirement | Goal |
+| --- | --- | --- |
+| FR-41 | Chat reports are short and in plain language: outcome, what the user must decide, next step. IDs and contract terms stay in the artifacts unless the user asks. | G8 |
 
 ## 7. Packaging and distribution
 

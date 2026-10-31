@@ -53,9 +53,26 @@ When risk cannot yet be determined, no shortcut applies: it is not low. Assessme
 
 Standard review applies to low-risk and medium-risk work. The verify phase maps every requirement to current evidence with an outcome and applies State precedence; there is no risk-specific review record and no separate reviewer is required. It never lowers the evidence bar: `verified` still needs current evidence with outcome `verified` for every required criterion.
 
+## Decision ownership
+
+The user decides what is wanted: requirements, user stories and expected behavior, what success looks like, and scope. The user also decides what the agent may do. Technical and architectural choices belong to the agent: decide them, record each in the phase artifact with a one-line reason so the user can overrule it, and do not ask about them. Present architectural choices to the user only when the user asks, or says they want to decide them.
+
+Ask only when the answer is the user's and cannot be reasonably decided for them. These asks are always mandatory:
+
+- authorization to commit, publish, install, or take any destructive action
+- an ambiguous action word such as "ship", which authorizes nothing until the user says what it covers
+- several features that could match the request
+- scope, expected behavior, or success criteria that the request leaves open
+
+Ask in one round, giving a recommended answer for each question. Do not repeat a question the user has answered or delegated. If the user delegates a technical choice, decide it and record it. If the user delegates a user-owned choice, such as what "better" means, offer a recommended answer for them to accept; it stays unresolved until they do.
+
+## Chat reports
+
+Every phase reports in chat in short, plain language: the outcome first, what is needed from the user (if anything), then the next step. Requirement and criterion IDs, file-level detail, and contract terms stay in the artifact unless the user asks. The `Model tier` line stays, as one short line.
+
 ## Unresolved definitions
 
-When consequential questions remain unanswered, ask before writing unless writing a draft is authorized. If authorized, record a draft `definition.md` with the unresolved items listed and affected criteria marked pending, then stop and wait for the user's answers; ask no further questions and start no later phase. In a draft, risk may be recorded as `unknown` and complexity as `undecided`; neither enables a shortcut, and routing stays provisional (see Unknown risk). A draft definition does not make the feature `defined`, and execution does not start from it. The feature becomes `defined` only after the unresolved items are answered or recorded as accepted and the artifact status is `complete`.
+When user-owned questions (see Decision ownership) remain unanswered, ask before writing unless writing a draft is authorized. If authorized, record a draft `definition.md` with the unresolved items listed and affected criteria marked pending, then stop and wait for the user's answers; ask no further questions and start no later phase. In a draft, risk may be recorded as `unknown` and complexity as `undecided`; neither enables a shortcut, and routing stays provisional (see Unknown risk). A draft definition does not make the feature `defined`, and execution does not start from it. The feature becomes `defined` only after the unresolved items are answered or recorded as accepted and the artifact status is `complete`.
 
 ## Risk-specific review gate
 
@@ -85,7 +102,7 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Outputs: `definition.md` with requirements, acceptance criteria, scope, complexity, risk, and any recorded skips.
 - Allowed skips: none.
 - Required artifacts: none.
-- Evidence: none produced; unresolved consequential choices are asked, not assumed.
+- Evidence: none produced; unresolved user-owned choices are asked rather than assumed, and technical choices are decided and recorded (see Decision ownership).
 - Read-only: no. Writes only `definition.md` and never changes source files or runs implementation.
 - State precedence: follow the State precedence section of this contract.
 

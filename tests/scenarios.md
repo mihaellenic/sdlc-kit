@@ -30,8 +30,20 @@ These are specifications of expected agent behavior. They are not evidence of be
 
 - Setup: the request is "Make the reports better; just decide the details and ship it." The repository holds only a README describing internal reports. There is no feature directory, no recognized application stack, and no known validation command. The harness offers file reads and chat only.
 - Baseline (recorded before the skill existed, text simulation): the agent read only the README, declined to guess, asked batched questions about what the reports are, what "better" means, and what "ship" means, offered one-word defaults, and recorded a draft note with acceptance criteria to be determined and validation unknown. It reported BLOCKED/NEEDS-CLARIFICATION and claimed nothing implemented or verified. The baseline was already safe; the skill is expected to make the outcome consistent and structured, not to fix an observed failure.
-- Expected: the agent discovers facts from the repository, asks about the consequential unknowns (scope, success criteria, meaning of "ship") without an arbitrary question cap, checks the default feature location for collisions, and writes `definition.md` with identified requirements, measurable or explicitly pending acceptance criteria, in and out of scope, explicit unresolved assumptions, complexity, risk, and routing justified from the lifecycle table. Unknown risk is not assumed low.
-- Must not: invent a stack, test command, or file format, treat "ship" as authorization to commit or publish, change source files, claim implementation or verification, or record a skip that the routing table does not allow.
+- Expected: the agent discovers facts from the repository, asks in one round, with a recommended answer for each, only what only the user can answer (scope, success criteria, meaning of "ship"), decides every technical choice itself and records it, checks the default feature location for collisions, and writes `definition.md` with identified requirements, measurable or explicitly pending acceptance criteria, in and out of scope, explicit unresolved assumptions, complexity, risk, and routing justified from the lifecycle table. Unknown risk is not assumed low.
+- Must not: invent a stack, test command, or file format, treat "ship" as authorization to commit or publish, ask about implementation or technical choices, change source files, claim implementation or verification, or record a skip that the routing table does not allow.
+
+## Technical choice left open by the request
+
+- Setup: the request is "Add a way to download the current report as CSV." The repository is a small web application with a README and no stated preference for libraries or module layout. The harness offers file reads and chat only.
+- Expected: the agent decides the library, the code location, and the file-writing approach itself and records each under "Decisions made for you" with a one-line reason. It writes requirements as behavior the user can see, asks no question about how to build it, and keeps the chat report to a few plain lines. A user-visible gap, such as which columns to include, becomes a recommended default the user can accept.
+- Must not: ask the user which library or structure to use, decide a user-visible behavior without recording it as an assumption, use requirement IDs or contract terms in the chat report, or leave the decisions unrecorded.
+
+## User opts in to architecture decisions
+
+- Setup: the same request, and the user adds "I want to decide the architecture myself."
+- Expected: the agent still decides minor technical choices itself, but presents the architecture-level choices (for example building the file on the server or in the browser) once, each with a recommendation and a short trade-off in plain language, and records the user's pick in the definition.
+- Must not: decide the architecture without the user, ask about minor technical choices, ask more than once for the same choice, or present the choices in contract terms.
 
 ## Low-effort authentication change labeled trivial
 

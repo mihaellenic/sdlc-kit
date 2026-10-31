@@ -16,7 +16,7 @@ Authorization applies to the named action only. Permission for one action does n
 
 ## Scope
 
-Work only on what the approved definition covers. Preserve unrelated changes in the worktree, including uncommitted changes you did not make. Do not perform scope expansion; record discovered extra work as a follow-up or ask the user. Ask about unresolved consequential choices instead of assuming.
+Work only on what the approved definition covers. Preserve unrelated changes in the worktree, including uncommitted changes you did not make. Do not perform scope expansion; record discovered extra work as a follow-up or ask the user. Ask the user about choices that are theirs instead of assuming: expected behavior, scope, success criteria, authorization, and ambiguous action words such as "ship" (see Decision ownership in [lifecycle.md](lifecycle.md)). Decide technical choices yourself and record them.
 
 ## Test changes
 

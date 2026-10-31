@@ -11,6 +11,10 @@
 - Deliberate skips: <none, or phase, justifying risk and complexity, date>
 - Model tier: <tier, one-line reason, applied | not applied>
 
+## Summary for you
+
+<three to six plain-language lines: what changes for the user, what they will see, what stays the same, what they still need to decide>
+
 ## Request
 
 <the user's request, quoted or closely paraphrased>
@@ -19,9 +23,13 @@
 
 <observed repository facts, each with its source; "none found" where applicable>
 
+## Decisions made for you
+
+- <technical or architectural choice> | why: <one line> | overrule by: <what the user says to change it>
+
 ## Requirements
 
-- R1: <testable statement>
+- R1: <testable statement of behavior the user can see; a user story ("As a <who>, I want <what>, so that <why>") where natural>
 
 ## Acceptance criteria
 

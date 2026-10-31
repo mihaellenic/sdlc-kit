@@ -16,7 +16,7 @@ Turn the definition and assessment into an ordered plan that one agent can execu
 5. **Name checks.** Take each check from repository configuration, instructions, or the assessment's required checks; never invent a command, path, or stack. If unknown, write the check as unknown and what would settle it. Gates name the check that will produce evidence; never claim or simulate results. A check that cannot run here is unverified, with the limitation stated. Do not weaken, drop, or remove an assessed check to make the plan easier.
 6. **Preserve reviews.** Carry every risk-specific review named in the assessment as a gate for each affected risk, and place it after the chunks it covers. Do not replace it with a standard review.
 7. **Cover and recover.** Map every requirement to at least one chunk and one check. Write a recovery procedure: on a failed gate stop, diagnose, and fix forward or ask; checkpoint, revert, reset, or discard only when the user authorizes it ([safety.md](../../contracts/safety.md)); never use destructive recovery or touch unrelated edits. Say how an interrupted run resumes from the last chunk with recorded evidence.
-8. **Report.** State the path written, chunk count and order, unknowns, and the next phase: execution only when the plan is complete and approved. Include a `Model tier` line: the recommended tier for this phase from the [model-selection router](../../contracts/model-selection.md#router), with its reason and `not applied` unless the harness applied it. It is advisory only.
+8. **Report.** Follow [chat reports](../../contracts/lifecycle.md#chat-reports) and state the path written, chunk count and order, unknowns, and the next phase: execution only when the plan is complete and approved. Include a `Model tier` line: the recommended tier for this phase from the [model-selection router](../../contracts/model-selection.md#router), with its reason and `not applied` unless the harness applied it. It is advisory only.
 
 ## Roles
 
@@ -31,3 +31,4 @@ Write `strategy.md` using [strategy-template.md](references/strategy-template.md
 - The definition or assessment is missing, draft, or provisional.
 - A requirement has no identifier or no check can be identified.
 - The plan would need authorization the user has not given.
+- Never stop to ask about a technical choice: decide it and record it in `strategy.md` ([decision ownership](../../contracts/lifecycle.md#decision-ownership)).
