@@ -58,4 +58,4 @@ Each skill has a concise `SKILL.md` and selectively loaded references. Shared po
 - Use Markdown for distributed content and Python's standard library for local package validation; this is development tooling, not a requirement imposed on consuming projects.
 - Initially document adapters for OpenCode, Claude Code, and Codex, plus a generic capability fallback. Verify native mappings against current official documentation before claiming support.
 - Keep canonical files under `skills/`, `contracts/`, and `adapters/`; document packaging rather than adding a mutating installer in the first version.
-- Use `specs/<feature-id>/` as a default artifact location, while honoring an existing project convention or an explicit user choice. Never silently select a feature when multiple candidates match.
+- Use `.sdlc/<feature-id>/` as a default artifact location, while honoring an existing project convention or an explicit user choice. Never silently select a feature when multiple candidates match.
