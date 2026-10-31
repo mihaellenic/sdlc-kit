@@ -11,6 +11,10 @@ A harness-neutral set of six lifecycle skills (define, assess, strategize, execu
 
 Adapters map harness capabilities (discovery, reading, editing, search, command execution, questions, task tracking, delegation, evidence) and define fallbacks. They never change lifecycle policy. Local governing instructions and the harness's actual permissions still apply.
 
+## Local workflow storage
+
+Generated SDLC artefacts and local workflow files live in `.sdlc/` at the project root. Each feature uses `.sdlc/<feature-id>/` for its five canonical artefacts and supporting files (logs, baseline results, evidence, scratch files). Requested project-wide reports use `.sdlc/_reports/`; status otherwise stays in chat. An explicit user choice can override these paths. See the [artifact contract](contracts/artifacts.md) for migration and collision rules; existing `specs/` directories are not moved automatically.
+
 ## Install the complete bundle
 
 Skills point outside their own folder, for example `../../contracts/lifecycle.md` from `skills/sdlc-define/SKILL.md`. Those references only resolve when `skills/`, `contracts/`, and `adapters/` keep their relative positions. Installing an isolated skill directory is unsupported unless every reference it uses is included and validated. Copying only `skills/sdlc-define` breaks every shared reference.

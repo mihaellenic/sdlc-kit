@@ -88,8 +88,20 @@ class ArtifactContract(unittest.TestCase):
 
     def test_single_feature_directory(self):
         body = section(read("artifacts"), "Feature directory")
-        self.assertIn("specs/<feature-id>/", body)
+        self.assertIn(".sdlc/<feature-id>/", body)
         self.assertRegex(body, r"(?i)never silently select")
+
+    def test_local_workflow_files_share_storage_root(self):
+        body = section(read("artifacts"), "Local workflow files")
+        for phrase in (".sdlc/", "logs", "baseline", "scratch", "reports",
+                       "explicit user choice"):
+            self.assertIn(phrase, body)
+        self.assertIn(".sdlc/_reports/", body)
+
+    def test_storage_migration_preserves_existing_work(self):
+        body = section(read("artifacts"), "Storage migration").lower()
+        for phrase in ("explicit", "collision", "never overwrite", "stale"):
+            self.assertIn(phrase, body)
 
     def test_metadata_fields(self):
         body = section(read("artifacts"), "Artifact metadata").lower()

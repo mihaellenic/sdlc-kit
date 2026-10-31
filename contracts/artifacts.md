@@ -4,7 +4,15 @@ Artifact formats and evidence fields. Lifecycle policy (states, outcomes, routin
 
 ## Feature directory
 
-All skills use one feature directory per feature holding the five canonical artifacts together. The default location is `specs/<feature-id>/`. An existing project convention or an explicit user choice overrides the default. If more than one feature could match the request, ask the user to choose; never silently select a feature.
+All skills use one feature directory per feature holding the five canonical artifacts together. The default location is `.sdlc/<feature-id>/` at the project root. An explicit user choice overrides the default; an existing `specs/` directory alone does not. If more than one feature could match the request, ask the user to choose; never silently select a feature.
+
+## Local workflow files
+
+Store all generated local SDLC workflow files under `.sdlc/`, unless an explicit user choice names another location. Feature-specific supporting files (logs, baseline results, evidence attachments, and scratch files) belong under `.sdlc/<feature-id>/`; project-wide reports belong under `.sdlc/_reports/`. Supporting files do not replace canonical artifacts or expand a phase's write permissions. Status remains read-only unless the user requests a report file. This storage rule does not relocate application source, tests, or the installed kit's skills, contracts, adapters, and templates.
+
+## Storage migration
+
+When existing artifacts live elsewhere, disclose their location and obtain explicit user authorization before moving them into `.sdlc/`. Check for destination collisions first; never overwrite or discard existing work. Preserve artifact contents and historical evidence records during a move. Reconcile path references afterward and re-evaluate evidence whose dependency paths or fingerprints changed; a move does not make stale evidence current.
 
 ## Canonical artifacts
 
