@@ -47,6 +47,18 @@ There is no installer and this adapter changes nothing by itself. All steps are 
 
 Path base: the docs say paths inside a skill are relative to the directory containing `SKILL.md`, and that OpenCode provides the skill's base directory when loading. They do not say whether a symlinked skill directory resolves against the link or the target, and they say nothing about wrappers. Do not assume a symlink fixes the base path. If a reference fails to resolve, stop using that link and use the manual-load fallback with the actual absolute bundle root, only if the skill is not denied (see Permission boundaries).
 
+## Model selection
+
+The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
+
+- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how OpenCode lets a skill choose a model is not documented here.
+- The families below are examples that may go stale. They are not requirements, and the contract names none of them.
+
+- Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
+- GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
+- Both lists are examples; map the three tiers to the families your configuration offers.
+
 ## Sources
 
 Documentation checked on 2026-10-31 (V2 only):

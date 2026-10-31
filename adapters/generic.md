@@ -40,6 +40,18 @@ There is no installer. Place the complete bundle (`skills/`, `contracts/`, `adap
 3. Run `python3 <bundle-root>/scripts/validate_kit.py <bundle-root>` if the script is available, or compare the directory listing with the README.
 4. Give the harness the absolute bundle root and ask it to read skills from there. Symlinks and wrappers are not assumed to change the base path that relative references resolve against; use physical absolute paths.
 
+## Model selection
+
+The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
+
+- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how a generic harness lets a skill choose a model is not documented here.
+- The families below are examples that may go stale. They are not requirements, and the contract names none of them.
+
+- Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
+- GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
+- A generic harness may offer other families; map the three tiers to what it offers.
+
 ## Sources
 
 No native source applies; this adapter is harness-neutral. Documentation check date for the native adapters: 2026-10-31.

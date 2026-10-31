@@ -15,7 +15,7 @@ Turn a request into a `definition.md` that later phases can rely on. This phase 
 4. **Write requirements.** Give each requirement an ID. Give each acceptance criterion an ID, the requirement it supports, and an observable pass condition. If a criterion cannot yet be made measurable, mark it pending with the question that would settle it; do not fabricate a metric. Name how each could be checked, or state that no check is known.
 5. **Fix scope and assumptions.** List in scope and out of scope. Record each assumption as confirmed or unresolved, with the consequence if wrong.
 6. **Classify and route.** Choose complexity and risk with a one-line reason each, using the classification terms in [lifecycle.md](../../contracts/lifecycle.md). When risk is unknown, follow [unknown risk](../../contracts/lifecycle.md#unknown-risk): no shortcut, mark routing provisional, and name a provisional assessment as the next phase; do not choose a review level yet. Otherwise derive routing from the lifecycle table and record any skip in the metadata as the artifact contract requires. Re-route if either value changes later.
-7. **Report.** State the path written, unresolved items, and the next phase. Do not claim anything is implemented or verified.
+7. **Report.** State the path written, unresolved items, and the next phase. Do not claim anything is implemented or verified. Include a `Model tier` line: the recommended tier for this phase from the [model-selection router](../../contracts/model-selection.md#router), with its reason and `not applied` unless the harness applied it. It is advisory only.
 
 ## Template
 

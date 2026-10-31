@@ -8,6 +8,7 @@
 - Source revision: <revision or none>
 - Dependencies: definition.md v<n>; execution.md v<n>; assessment.md / strategy.md v<n> (or recorded skip)
 - Deliberate skips: <none, or phase, reason, as recorded in the definition>
+- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Scope of this verification
 

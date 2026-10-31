@@ -46,6 +46,16 @@ There is no installer and this adapter changes nothing by itself. All steps are 
 
 Path base: the docs describe symlinks to skill folders (the target's `SKILL.md` is read) and a `${CLAUDE_SKILL_DIR}` variable for the directory containing `SKILL.md`, but they do not say how a relative reference inside a symlinked skill resolves. Do not assume a symlink fixes the base path; with a link, `../../contracts` could resolve next to the link instead of next to the bundle. If a reference fails, stop using the link and use the manual-load fallback with the actual absolute bundle root, only if the skill is not denied (see Permission boundaries). Plugin skills handle symlinks differently and are not covered here.
 
+## Model selection
+
+The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
+
+- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how Claude Code lets a skill choose a model is not documented here.
+- The families below are examples that may go stale. They are not requirements, and the contract names none of them.
+
+- Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
+
 ## Sources
 
 Documentation checked on 2026-10-31:

@@ -8,6 +8,7 @@ This report is read-only and delivered in chat. No file is written unless the us
 
 ## Workflow state
 
+- Model tier: <recommended tier for this phase, one-line reason, applied | not applied; advisory only>
 - Workflow state: <defined | assessed | planned | executing | implemented | verified | blocked>
 - Basis: <the precedence rule applied and the artifact facts it rests on>
 - Verification: <current verified | none | stale: reason | failed | blocked | unverified>

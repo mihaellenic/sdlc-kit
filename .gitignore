@@ -1,0 +1,5 @@
+.sdlc/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd

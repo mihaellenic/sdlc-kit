@@ -8,6 +8,7 @@
 - Source revision: <revision or none>
 - Dependencies: definition.md v<n>
 - Deliberate skips: <none, or phase, reason>
+- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Observations
 

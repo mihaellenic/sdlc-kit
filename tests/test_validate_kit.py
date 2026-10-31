@@ -24,7 +24,7 @@ SKILLS = [
     "sdlc-verify",
     "sdlc-status",
 ]
-CONTRACTS = ["lifecycle", "artifacts", "safety"]
+CONTRACTS = ["lifecycle", "artifacts", "safety", "model-selection"]
 ADAPTERS = ["generic", "opencode", "claude-code", "codex"]
 
 

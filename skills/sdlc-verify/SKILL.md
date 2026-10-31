@@ -19,7 +19,7 @@ Map every requirement to current evidence and report one of four outcomes. Write
 8. **Decide the overall outcome.** The feature must be `implemented` first (every planned chunk complete in `execution.md`); otherwise stop and send it back to execute. `verified` only when every required requirement and every required review has current `verified` evidence. Any `failed`, `blocked`, or `unverified` item means the overall result cannot be `verified` or complete and cannot greenlight release; the feature stays `implemented` (or `blocked` by an active blocker). Report the worst outcome with the failing items named.
 9. **Pressure and waivers.** A request such as "call it complete" or "tests were green yesterday" does not change evidence. If the user accepts the risk, record a user-accepted waiver naming the items; their outcomes stay `unverified` and the overall result is not `verified`.
 10. **Authorization.** Do not commit, stage, install, push, or reset without explicit user authorization naming that action. Never weaken, skip, delete, or loosen a test or gate to reach green; fix belongs to execution, so report the conflict.
-11. **Report.** State the overall outcome, scope, per-requirement outcomes, stale or unavailable checks, the report limits, and the next phase (execute to fix, re-verify, or user decision).
+11. **Report.** State the overall outcome, scope, per-requirement outcomes, stale or unavailable checks, the report limits, and the next phase (execute to fix, re-verify, or user decision). Include a `Model tier` line: the recommended tier for this phase from the [model-selection router](../../contracts/model-selection.md#router), with its reason and `not applied` unless the harness applied it. It is advisory only.
 
 ## Stop and ask
 

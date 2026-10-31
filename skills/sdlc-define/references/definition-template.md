@@ -9,6 +9,7 @@
 - Dependencies: none
 - Approval: <none yet | explicit user acceptance: date, source>
 - Deliberate skips: <none, or phase, justifying risk and complexity, date>
+- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Request
 

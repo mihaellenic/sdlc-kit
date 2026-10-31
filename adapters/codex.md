@@ -46,6 +46,16 @@ There is no installer and this adapter changes nothing by itself. All steps are 
 
 Path base: the docs say Codex supports symlinked skill folders and follows the target when scanning, but they do not say how a relative reference inside such a skill resolves. Do not assume a symlink fixes the base path; with a link, `../../contracts` could resolve next to the link instead of next to the bundle. If a reference fails, stop using the link and use the manual-load fallback with the actual absolute bundle root, only if the skill is not denied (see Permission boundaries). For distribution beyond a local setup the docs point to plugins, which this adapter does not cover.
 
+## Model selection
+
+The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
+
+- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how Codex lets a skill choose a model is not documented here.
+- The families below are examples that may go stale. They are not requirements, and the contract names none of them.
+
+- GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
+
 ## Sources
 
 Documentation checked on 2026-10-31:

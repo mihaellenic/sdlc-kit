@@ -9,6 +9,7 @@
 - Dependencies: definition.md v<n>; assessment.md v<n> (or recorded skip); strategy.md v<n> (or recorded skip)
 - Deliberate skips: <none, or phase, reason, as recorded in the definition>
 - Input path: <all three | definition + assessment | definition-only (low-risk trivial)>
+- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Workflow state
 
@@ -41,6 +42,9 @@
 
 - Status: <not started | in progress | complete | blocked>
 - Requirement IDs: <R-ids>
+- Model tier: <tier, one-line reason, applied | not applied>
+- Attempts: <per gate and tier: attempt number, failed or passed, current evidence reference>
+- Escalations: <none | from tier to tier after n failed attempts; a retry does not pass a gate and escalation never weakens a test or gate>
 - Changes: <files touched within scope>
 - Check and result: <see Evidence>
 - Test changes: <none | test, justification from approved requirement>

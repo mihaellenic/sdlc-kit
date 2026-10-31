@@ -5,7 +5,7 @@ A harness-neutral set of six lifecycle skills (define, assess, strategize, execu
 ## Layout
 
 - `skills/sdlc-*/SKILL.md`: the six skills, each with its own `references/` templates.
-- `contracts/`: the authoritative policy. [lifecycle](contracts/lifecycle.md), [artifacts](contracts/artifacts.md), [safety](contracts/safety.md).
+- `contracts/`: the authoritative policy. [lifecycle](contracts/lifecycle.md), [artifacts](contracts/artifacts.md), [safety](contracts/safety.md), [model-selection](contracts/model-selection.md).
 - `adapters/`: capability mappings and manual setup. [generic](adapters/generic.md), [opencode](adapters/opencode.md), [claude-code](adapters/claude-code.md), [codex](adapters/codex.md).
 - `scripts/validate_kit.py`: read-only structural validator.
 
