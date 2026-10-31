@@ -1,0 +1,79 @@
+# Execution: <feature title>
+
+## Metadata
+
+- Feature ID: <id>
+- Artifact version: 1
+- Status: <draft | complete> (see the artifact contract)
+- Source revision: <revision or none>
+- Dependencies: definition.md v<n>; assessment.md v<n> (or recorded skip); strategy.md v<n> (or recorded skip)
+- Deliberate skips: <none, or phase, reason, as recorded in the definition>
+- Input path: <all three | definition + assessment | definition-only (low-risk trivial)>
+
+## Workflow state
+
+- Workflow state: <executing | blocked | implemented>
+- Execution never records the `verified` state; only the verify phase can establish it.
+- Chunks complete: <n of m>
+
+## Workspace state
+
+- Revision and dirty-worktree context: <revision; files with uncommitted changes>
+- Unrelated changes (preserved): <files | none>
+- Overlapping changes (preserved, reconciled): <files | none>
+
+## Resume reconciliation
+
+- Prior execution.md: <none | version>
+- Complete marks not trusted until compared with current files and evidence: <chunks and finding>
+- My changes vs user changes: <summary>
+- Chunks re-opened: <none | chunk, reason>
+
+## Validation baseline
+
+- <check> | availability: <runnable | unavailable> | result before change: <pass | fail with cause | not run>
+- Unavailable checks: <check, outcome unverified or blocked, limitation>
+- Baseline failures: <test, recorded cause, current cause, changed? yes or no>
+
+## Chunks
+
+### C<n>: <title>
+
+- Status: <not started | in progress | complete | blocked>
+- Requirement IDs: <R-ids>
+- Changes: <files touched within scope>
+- Check and result: <see Evidence>
+- Test changes: <none | test, justification from approved requirement>
+
+## Evidence
+
+- Requirement ID: <R-id>
+  - Command or observation: <from repository configuration or user-approved instructions>
+  - Working directory: <path>
+  - Revision: <revision>
+  - Dirty-worktree context: <clean | files>
+  - Recorded at: <timestamp>
+  - Input fingerprint: <content hashes or diff digest of the inputs, plus dependency scope (required when dirty or revision unavailable; excludes this artifact)>
+  - Result: <output summary or exit status>
+  - Outcome: <verified | failed | blocked | unverified>
+  - Limitation: <what this does not show>
+
+## Failures and diagnostic context
+
+- <failure> | command, output, suspected cause | relation to baseline: <new | same cause | changed cause>
+
+## Blockers
+
+- <none | blocker, what it prevents, what would resolve it>
+
+## Authorization
+
+- Actions requested but not authorized (commit, reset, install, ...): <none | action, awaiting user>
+
+## Follow-ups
+
+- <extra work discovered, out of scope | none>
+
+## Next phase
+
+- <verify | stop and ask the user>. Execution does not mark the feature verified.
