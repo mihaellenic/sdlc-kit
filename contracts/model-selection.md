@@ -84,6 +84,19 @@ Before the first execute chunk, the user chooses how the chunks run: in-line, wh
 - A tier is `applied` only when the delegate really ran on a model for that tier; otherwise it is `not applied`, with the reason. Escalation starts a new delegate at the next tier under the limits in Escalation.
 - Record the choice in an `Execution mode` field in the `execution.md` metadata: the mode, the recommendation, and whether the user chose it, had already stated it, or the harness could not delegate.
 
+## Delegated selection
+
+Applies only after the user chooses delegated execution. It adds a model preflight and changes no tier, workflow state, route, or review level. This contract names no model IDs: identities live in the approved mapping.
+
+- Preflight: before the first delegate, resolve each recommended tier the run expects to use into exact available model IDs, using the harness's model discovery. The result is the approved mapping, recorded in the `execution.md` metadata with its authorization source and date. A tier with no available ID is unmapped.
+- Authorization: ask for mode and model authorization in one round. A harness may allow a model override only on an explicit model request from the user; the mode choice, a tier recommendation, and generic delegation permission are not that request. Reuse a valid prior answer when the mapping and feature are unchanged. When something changed or is missing, ask only the missing authorization.
+- Dispatch: each attempt passes the mapped ID through the harness's native model override. A tier named in a prompt, or an omitted override, selects nothing. Never get around a restriction through another interface.
+- Escalation: a new delegate on the next tier goes through that tier's approved mapping. When the next tier is unmapped or unauthorized, stop for authorization instead of choosing a model.
+- Runtime model evidence: for each attempt, record the requested model, the observed model read from the completed assistant messages of the delegate session, and the delegate session ID. A delegate's own claim or the harness default is not evidence.
+- The runtime model evidence is separate from the chunk gate. A passing gate does not show which model ran, and a matching model does not pass the gate.
+- Missing or mismatched runtime model evidence keeps the tier `not applied`, with the reason, and needs an approved fallback before the next attempt. The default fallback is to run in-line or on the harness default model, disclosed to the user and approved first; never silently substitute a model.
+- Report only observed usage. This contract makes no token cap or saving promise.
+
 ## Advisory only
 
 - A recommendation never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation, which stays optional and authorization-dependent under [safety.md](safety.md).

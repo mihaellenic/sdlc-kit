@@ -52,13 +52,24 @@ Path base: the docs say paths inside a skill are relative to the directory conta
 The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
 
 - The recommendation is advisory. It never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation.
-- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how OpenCode lets a skill choose a model is not documented here.
+- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. For sessions that offer a per-delegate model override, use the procedure below; a recommendation alone never selects it.
 - Execution mode: the user's choice between in-line and delegated execution is defined in [model-selection](../contracts/model-selection.md#execution-mode). Delegated execution uses this adapter's delegation capability. OpenCode can choose a model for a delegate: user-supplied, not checked against its documentation, supplied 2026-10-31. If that does not hold in your session, delegation runs on the harness default model and the tier is recorded `not applied`.
 - The families below are examples that may go stale. They are not requirements, and the contract names none of them.
 
 - Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
 - GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
 - Both lists are examples; map the three tiers to the families your configuration offers.
+
+### Applying a tier to a delegate
+
+This is OpenCode's procedure for the portable [delegated selection](../contracts/model-selection.md#delegated-selection) rules.
+
+1. After the user chooses delegated execution, resolve each tier to an exact available model ID using model discovery. Respect the active tool schema: in the tested session, an override is allowed only when the user explicitly requests that model. Generic delegation approval alone is insufficient. Record the approved mapping once and reuse it; do not bypass a restriction through another API.
+2. Pass the resolved ID in the subagent tool's `model` argument. A tier in the prompt or an omitted argument does not enforce selection. If explicit selection is unavailable or unauthorized, disclose the default-model fallback before proceeding and record `not applied`.
+3. Retain the delegate session ID. Where available, inspect completed assistant messages with `opencode api get /api/session/<sessionID>/message`; follow pagination. Compare their model `providerID` and `id` with the requested ID, and check completion/errors and the chunk's own gate. A model's identity claim or session default alone is not runtime evidence.
+4. Record tier, requested model, observed model, session ID, and evidence separately. Mark selection `applied` only when explicit dispatch and matching runtime evidence establish it. Missing evidence or a mismatch stays `not applied`, with the reason; never silently substitute a model.
+
+A small OpenCode 2.2.5 probe on 2026-11-01 observed a default delegate use `openai/gpt-6.1-sol` despite a low-cost recommendation; explicit overrides successfully used `openai/gpt-6-luna` and `openai/gpt-6.1-sol`. This is dispatch evidence, not a full SDLC execution test, a frontier-tier test, or a guarantee for other configurations. The three probes used a fixed one-line reply and no delegate tools; inherited context still costs tokens, and the tool offers no hard token cap. The original user-supplied capability note above is historical, not the sole evidence for these two tested IDs.
 
 ## Sources
 
@@ -67,7 +78,8 @@ Documentation checked on 2026-10-31 (V2 only):
 - https://opencode.ai/v2/docs/skills
 - https://opencode.ai/v2/docs/tools
 - https://opencode.ai/v2/docs/config (config locations, merge order, and the `skills` key)
+- https://opencode.ai/v2/docs/api and the running server's `/openapi.json` (assistant model/completion metadata, checked 2026-11-01)
 
 ## Untested
 
-The mappings above come from reading those pages. The kit has not been loaded or run in OpenCode: discovery, skill ID derivation, base-directory behavior with symlinks, whether `.opencode/` tolerates sibling `contracts/` and `adapters/` directories, and tool availability are not tested here. Treat each as unconfirmed until a user checks it in their own session.
+Except for the scoped dispatch probe above, the mappings come from reading those pages. Full-kit discovery, skill ID derivation, base-directory behavior with symlinks, whether `.opencode/` tolerates sibling `contracts/` and `adapters/` directories, and other tool availability are not tested here. Treat each as unconfirmed until a user checks it in their own session.

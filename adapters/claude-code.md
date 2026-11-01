@@ -57,6 +57,21 @@ The tier recommendation is defined only in [model-selection](../contracts/model-
 
 - Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
 
+### Applying a tier to a delegate
+
+This is Claude Code's procedure for the portable [delegated selection](../contracts/model-selection.md#delegated-selection) rules. Example three-tier mapping, to be confirmed in the approved mapping for each session:
+
+- opus: `frontier`, expected ID `claude-opus-5-5`
+- sonnet: `standard`, expected ID `claude-sonnet-5-5`
+- haiku: `low-cost`, expected ID `claude-haiku-5-5`
+
+1. After the user chooses delegated execution, resolve each tier to an exact model ID the session offers. The delegation call takes a family alias and the harness records the exact ID, so the approved mapping records both the alias and the expected exact ID. Treat the call as an override only on the user's explicit model request; generic delegation approval is not enough. Record the approved mapping once and reuse it.
+2. Pass the alias in the delegation call's `model` argument. A tier named in the prompt or an omitted argument selects nothing: an omitted argument inherits the parent's model, so on a parent of the same family it cannot be told apart from an override. If explicit selection is unavailable or unauthorized, disclose the fallback before proceeding and record `not applied`.
+3. Keep the delegate transcript (`subagents/agent-<id>.jsonl` under the session's project folder) and its hash. Read it in place; copying it into the repository may be refused and is not worked around. Compare `message.model` of every assistant turn with the expected ID, and compare the top-level `requestedModel` field and the `model` alias in the sibling `meta.json` with what was requested. The delegate's own report is not evidence.
+4. Record the tier, requested alias and ID, observed model, transcript path with hash, and the result apart from the chunk gate, which has its own check. Mark selection `applied` only when explicit dispatch and matching runtime evidence establish it. Missing or mismatched evidence stays `not applied` with the reason; never silently substitute a model.
+
+Evidence, 2026-11-01: in one session, one delegate each on haiku, sonnet and opus recorded the expected exact ID (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`) on every assistant turn, with matching `requestedModel` and `meta.json` alias. The parent ran on sonnet, so the sonnet match alone cannot tell an override from the default; the alias and `requestedModel` support, but do not prove, that the override was passed. Each delegate ended on the harness hand-back call, so a strict normal-finish check failed. These are small scoped probes; they do not cover other prompts, tasks or configurations, and are not a guarantee.
+
 ## Sources
 
 Documentation checked on 2026-10-31:

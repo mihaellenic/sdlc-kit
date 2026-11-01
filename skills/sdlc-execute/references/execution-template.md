@@ -10,6 +10,7 @@
 - Deliberate skips: <none, or phase, reason, as recorded in the definition>
 - Input path: <all three | definition + assessment | definition-only (low-risk trivial)>
 - Execution mode: <in-line | delegated>; recommended <in-line | delegated> because <one-line reason>; <user chose | user had already stated it | harness could not delegate>
+- Model mapping: <tier to exact model ID, with model authorization source and date | not applicable (in-line)>
 - Model tier: <tier, one-line reason, applied | not applied>
 
 ## Workflow state
@@ -45,6 +46,10 @@
 - Requirement IDs: <R-ids>
 - Model tier: <tier, one-line reason, applied | not applied>
 - Run by: <this session | delegate at tier, model it ran on or `not selectable`; a delegate's claim is not evidence>
+- Requested model: <approved mapped ID | none (in-line)>
+- Observed model: <provider and ID from the completed assistant messages | not observed>
+- Delegate session: <session ID | none>
+- Selection evidence: <match | mismatch | missing, and the approved fallback if not applied; separate from the chunk gate>
 - Attempts: <per gate and tier: attempt number, failed or passed, current evidence reference>
 - Escalations: <none | from tier to tier after n failed attempts; a retry does not pass a gate and escalation never weakens a test or gate>
 - Changes: <files touched within scope>
