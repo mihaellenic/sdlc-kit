@@ -36,6 +36,7 @@ Artifacts present and missing:
 ## Tracking
 
 - Tracking record: <present | absent | stale | conflicting | limitation: missing, malformed, or unsupported>
+- Models used: <phase or chunk attempt → recorded model per usage event, or `not recorded`; observations, not the advisory Model tier>
 - Disagreement with canonical state: <what differs | none>. Read-only here; it never changes the state above.
 
 ## Limitations

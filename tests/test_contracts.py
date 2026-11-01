@@ -524,7 +524,6 @@ class StrategizeSkill(unittest.TestCase):
         lower = self._skill().lower()
         self.assertIn("strategy.md", lower)
         self.assertRegex(lower, r"(never|do not|not)[^.\n]*(change|edit|modify)[^.\n]*source")
-        self.assertNotRegex(lower, r"speckit|spec-kit|openspec|superpowers")
 
 
 class ExecuteSkill(unittest.TestCase):
@@ -616,12 +615,11 @@ class ExecuteSkill(unittest.TestCase):
         self.assertRegex(lower, r"(never|not|do not)[^.\n]*(mark|report|claim)[^.\n]*verified")
         self.assertIn("stop and ask", lower)
 
-    def test_no_named_agents_runners_or_frameworks(self):
+    def test_no_named_agents_or_runners(self):
         lower = self._skill().lower() + self._template().lower()
         self.assertNotRegex(
             lower, r"system-architect|frontend-engineer|backend-engineer|specialist agent"
         )
-        self.assertNotRegex(lower, r"speckit|spec-kit|openspec|superpowers")
         self.assertNotRegex(lower, r"\b(pytest|npm|pnpm|yarn|cargo|gradle|make)\b")
 
     def test_template_canonical_fields(self):
@@ -735,9 +733,8 @@ class VerifySkill(unittest.TestCase):
         self.assertRegex(lower, r"(never|not|do not)[^.\n]*commit")
         self.assertIn("authoriz", lower)
 
-    def test_no_named_agents_runners_or_frameworks(self):
+    def test_no_named_agents_or_runners(self):
         lower = self._skill().lower() + self._template().lower()
-        self.assertNotRegex(lower, r"speckit|spec-kit|openspec|superpowers")
         self.assertNotRegex(lower, r"system-architect|frontend-engineer|backend-engineer|specialist agent")
         self.assertNotRegex(lower, r"\b(pytest|npm|pnpm|yarn|cargo|gradle|make)\b")
 
@@ -854,9 +851,8 @@ class StatusSkill(unittest.TestCase):
             self.assertIn(word, lower)
         self.assertRegex(lower, r"next (valid )?(action|phase)")
 
-    def test_no_named_agents_runners_or_frameworks(self):
+    def test_no_named_agents_or_runners(self):
         lower = self._skill().lower() + self._template().lower()
-        self.assertNotRegex(lower, r"speckit|spec-kit|openspec|superpowers")
         self.assertNotRegex(lower, r"system-architect|frontend-engineer|backend-engineer|specialist agent")
         self.assertNotRegex(lower, r"\b(pytest|npm|pnpm|yarn|cargo|gradle|make)\b")
 

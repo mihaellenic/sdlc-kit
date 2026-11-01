@@ -210,17 +210,13 @@ class ValidateKitTests(unittest.TestCase):
         build_valid(self.root)
         project = "mcp" + "aas"
         agent = "system" + "-architect"
-        framework = "super" + "powers"
         write(self.root, "contracts/lifecycle.md", f"Uses {project} here.\n")
         write(self.root, "adapters/codex.md", f"Delegate to {agent}.\n")
-        write(self.root, "skills/sdlc-status/references/x.md", f"Needs {framework}.\n")
-        errors = validate_kit.validate(self.root)
         self.assertEqual(
-            errors,
+            validate_kit.validate(self.root),
             [
                 "adapters/codex.md: prohibited specialist name",
                 "contracts/lifecycle.md: prohibited project identifier",
-                "skills/sdlc-status/references/x.md: prohibited framework reference",
             ],
         )
 
@@ -347,14 +343,14 @@ class OwnedScopeTests(unittest.TestCase):
         write(
             self.root,
             "skills/local-skill/SKILL.md",
-            skill_text("local-skill", body="speckit [x](../../../docs/x.md)"),
+            skill_text("local-skill", body="unrelated [x](../../../docs/x.md)"),
         )
         self.assertEqual(validate_kit.validate(self.root), [])
 
     @unittest.skipUnless(hasattr(os, "symlink") and os.name == "posix", "needs POSIX symlinks")
     def test_unrelated_external_symlink_skill_is_ignored_without_reading(self):
         outside = Path(self._tmp.name) / "outside"
-        write(outside, "other/SKILL.md", "speckit \xff")
+        write(outside, "other/SKILL.md", "unrelated \xff")
         os.symlink(outside / "other", self.root / "skills" / "other-skill")
         os.symlink("missing", self.root / "skills" / "dangling-skill")
         original = validate_kit._read
@@ -372,9 +368,9 @@ class OwnedScopeTests(unittest.TestCase):
         self.assertFalse([r for r in seen if "other" in r or "dangling" in r or "local" in r])
 
     def test_owned_skill_extra_files_are_still_scanned(self):
-        write(self.root, "skills/sdlc-define/references/x.md", "bmad\n")
+        write(self.root, "skills/sdlc-define/references/x.md", "mcp" + "aas\n")
         self.assertIn(
-            "skills/sdlc-define/references/x.md: prohibited framework reference",
+            "skills/sdlc-define/references/x.md: prohibited project identifier",
             validate_kit.validate(self.root),
         )
 

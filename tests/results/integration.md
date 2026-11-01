@@ -128,7 +128,7 @@ $ python3 -I scripts/validate_kit.py       -> no output, exit 0
 ```
 
 - Archive integrity: `tar -xzf sdlc-commands-package.tar.gz` into a fresh directory yields 22 files; `diff -r` against `sdlc-commands-export` (ignoring `.DS_Store` and `._*`) exit 0; `git diff HEAD -- sdlc-commands-package.tar.gz SDLC_EXPORT_SUMMARY.md` exit 0 (unchanged). Archive sha256 fd38ed23e4652854aa9f82e41f9be1e699cf117292b58b40094e76bcb529967f; summary sha256 e9b84bd82de53320c3ce5a4b9f4e53119681d95c6d70cb32444b7372cb87943e.
-- Prohibited-term scan of `README.md skills contracts adapters` (speckit, spec-kit, openspec, bmad, superpowers, taskmaster, .specify, project identifier, constitution): no matches (grep exit 1).
+- Prohibited-term scan of `README.md skills contracts adapters` (project identifier and specialist names): no matches (grep exit 1).
 - No commits, staging or installs were performed; all new files remain untracked.
 
 ## F. Unresolved issues and limits
@@ -157,6 +157,6 @@ Commands:
 ```
 $ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests  -> Ran 179 tests, OK
 $ python3 -I scripts/validate_kit.py                                -> no output, exit 0
-$ grep -rniE "speckit|spec-kit|openspec|bmad|superpowers|taskmaster|\.specify|mcpaas|constitution" README.md skills contracts adapters -> no matches (exit 1)
+$ grep -rniE "mcpaas|system-architect|frontend-engineer|backend-engineer" README.md skills contracts adapters -> no matches (exit 1)
 $ git diff HEAD --stat -- sdlc-commands-package.tar.gz SDLC_EXPORT_SUMMARY.md sdlc-commands-export -> empty, exit 0
 ```

@@ -1,0 +1,12 @@
+{
+  "id": "task-filtering",
+  "request": "Add optional status filtering to GET /tasks in TaskAPI.dispatch. Use the SDLC workflow and feature directory .sdlc/task-filtering. Preserve existing behavior without a status parameter.",
+  "facts": {
+    "valid_statuses": ["open", "done"],
+    "invalid_status": "Return 400 for unknown, empty, or differently cased status values.",
+    "ordering": "Preserve creation order; filtering must not mutate tasks.",
+    "other_query_parameters": "Ignore unknown query parameters. For repeated status parameters use the first value.",
+    "scope": "Only this feature, tests and documentation. Keep production implementation self-contained in task_api.py for this benchmark slice. No HTTP server, dependencies, persistence, authentication, commits, installation or publishing.",
+    "workflow": "Approve definition and strategy only for this scenario and scope; execute inline, no delegates. Run all five mutating phases and report final status. Do not waive checks. Stop for requirements outside these facts."
+  }
+}

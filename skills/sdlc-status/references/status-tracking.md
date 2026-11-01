@@ -27,9 +27,35 @@ Each boundary `clock.timestamp` is read from the clock at that moment, immediate
 
 `define`, `assess`, `strategize` and `execute` runs record `validation_outcome` null: execution command results are linked as evidence references and support `implemented`, not `verified`. Only a verify run may record a non-null phase `validation_outcome`.
 
+## Recording the model
+
+Each run records which model did its work, so status and history can answer "which model ran which step". Append one `usage` event (see [usage provenance](../../../contracts/artifacts.md#usage-provenance-and-overlap)) just before the run's `phase_end`; `execute` instead records one attempt-scoped event per attempt (`attempt_id` and `chunk_id` set, `scope_kind` `attempt`), because run and attempt scopes in one run are alternatives, not additive.
+
+- `actual_model_id` is the exact ID the harness exposes to this session (for example the model line in its runtime context), copied verbatim. If none is exposed, record `value` null with a reason. Never use your own belief about what you are, a recommended tier, or a model you merely requested; a delegate's ID comes only from the delegate session's completed messages.
+- Tokens, cost and currency are usually not visible to the session: record each as null with a reason such as "not exposed to the session". Never estimate.
+- `source` names the harness and method (for example `opencode runtime context`), `scope_id` is the run or attempt ID, `overlaps_with` is `[]`, and `disjoint` is `false` unless disjointness was observed.
+
+```
+{"event_id": "<feature>-<phase>-usage-<stamp>", "type": "usage", "phase": "<phase>", "run_id": "<run>",
+ "attempt_id": null, "chunk_id": null, "observed_at": {"value": "<UTC now>", "reason": null},
+ "payload": {"source": "<harness> runtime context", "scope_id": "<run>", "scope_kind": "run",
+  "overlaps_with": [], "disjoint": false,
+  "actual_model_id": {"value": "<provider/model>", "reason": null},
+  "input_tokens": {"value": null, "reason": "not exposed to the session"},
+  "output_tokens": {"value": null, "reason": "not exposed to the session"},
+  "cost": {"value": null, "reason": "not exposed to the session"},
+  "currency": {"value": null, "reason": "not exposed to the session"}}}
+```
+
+A failed or denied usage write is reported as tracking unavailable and never blocks the phase. A model-only event leaves the aggregate token and cost totals unknown with a reason; that is expected.
+
 ## Python API
 
 `read_status(feature_dir, feature_id)` returns `{"result": "valid"|"absent", "record": ...}`. `write_status(feature_dir, feature_id, init_snapshot=None, new_event=None)` returns `{"result": "created"|"updated"|"unchanged", ...}`. Both raise `TrackingError`.
+
+## A denied command is not an unavailable shell
+
+A harness may allow only some commands. When one command is denied, try the helper and the clock command on their own, and rephrase the denied one (for example without a pipe) before concluding the shell is unavailable. Report tracking as unavailable only for a command that was actually attempted and refused; never infer it from a different denied command.
 
 ## Refusals and safety
 

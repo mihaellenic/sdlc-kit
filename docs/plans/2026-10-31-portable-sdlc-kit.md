@@ -51,7 +51,7 @@
 - [ ] Write temporary-fixture tests: `test_missing_skill_is_reported`, `test_frontmatter_requires_matching_name_and_description`, `test_missing_local_reference_is_reported`, `test_reference_cannot_escape_bundle`, `test_valid_bundle_passes`, `test_cli_root_is_independent_of_cwd`.
 - [ ] Run `python3 -m unittest discover -s tests -p test_validate_kit.py -v`; confirm failure before implementation.
 - [ ] Implement checks for all six skill directories, simple scalar `name` and `description` frontmatter, matching directory/name, descriptions starting `Use when`, required contract and adapter files, and local Markdown references. Allow HTTP links and fragment-only links; reject unresolved local files and paths escaping the kit. Do not follow symlinks outside the bundle.
-- [ ] Add fixture assertions rejecting archived project identifiers, hardcoded specialist names, and prohibited framework references in distributed files. Generate the prohibited-token inputs in test code; do not scan the archive, plans, or test fixtures as distributed content.
+- [ ] Add fixture assertions rejecting archived project identifiers and hardcoded specialist names in distributed files. Generate the prohibited-token inputs in test code; do not scan the archive, plans, or test fixtures as distributed content.
 - [ ] Re-run unit tests; require all PASS. The validator on the actual root should still report missing deliverables until later tasks complete.
 
 ## Task 2: Define shared contracts

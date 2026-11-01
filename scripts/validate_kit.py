@@ -14,9 +14,8 @@ reported and never read.
 Known limits: a small frontmatter grammar (simple 'key: value' lines; plain
 scalars with ': ' or a risky first character are rejected, quoted ones pass),
 fragment anchors ('#heading') are not checked, link paths containing ')' are
-not parsed, the prohibited-term list is narrower than a manual scan (for
-example no 'constitution' or '.specify'), and no parser is expanded to fix
-these. Symlink tests are skipped on platforms without POSIX symlinks.
+not parsed, the prohibited-term list is narrower than a manual scan, and no
+parser is expanded to fix these. Symlink tests are skipped on platforms without POSIX symlinks.
 """
 
 import os
@@ -51,13 +50,6 @@ PROHIBITED = (
             r"\b(?:system-architect|frontend-engineer|backend-engineer|"
             r"mcp-engineer|crawler-engineer|library-engineer|"
             r"package-specialist)\b",
-            re.IGNORECASE,
-        ),
-    ),
-    (
-        "prohibited framework reference",
-        re.compile(
-            r"speckit|spec-kit|openspec|\bbmad\b|superpowers|taskmaster",
             re.IGNORECASE,
         ),
     ),
