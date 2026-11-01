@@ -110,7 +110,7 @@ The design names no personas. These are inferred from its goals. **[Proposed]**
 
 ### 6.6 Model selection
 
-Source: `contracts/model-selection.md`. The approved design doc does not cover this feature; the contract is its authority. The contract names tiers only, and adapters give example model families.
+Source: `contracts/model-selection.md`. The approved design doc does not cover this feature; the contract is its authority. The contract names tiers only, and adapters give example model families. Its Execution mode section adds the user's choice between in-line and delegated execution (FR-42 to FR-44).
 
 | ID | Requirement | Goal |
 | --- | --- | --- |
@@ -123,8 +123,11 @@ Source: `contracts/model-selection.md`. The approved design doc does not cover t
 | FR-36 | Escalate on repeated gate failure: `low-cost` after 3 failed attempts goes to `standard`, `standard` after 2 goes to `frontier`, and `frontier` after 1 stops and asks the user. A stop is a `blocked` state. | G5, G7 |
 | FR-37 | Record every attempt and escalation in `execution.md`. A retry never passes a gate. Only current evidence from its named check does. Escalation never weakens, skips, or deletes a test or gate. | G5, G7 |
 | FR-38 | Record a `Model tier` field (tier, one-line reason, `applied` or `not applied`) on every canonical artifact and per chunk in `strategy.md` and `execution.md`. Every phase report, including status, states the recommended tier. | G7 |
-| FR-39 | Recommendations are advisory only. They never switch a model, authorize delegation, or override the user's or harness's model setting. When the harness cannot select models, the router still runs and the result is labeled `not applied`. | G6, G7 |
+| FR-39 | Recommendations are advisory only. A recommendation never switches a model, never authorizes delegation, and never overrides the user's or harness's model setting. Only the user's choice in the execution mode (FR-42) authorizes delegation. When the harness cannot select models, the router still runs and the result is labeled `not applied`. | G6, G7 |
 | FR-40 | The contract makes no claim about cost or speed effects of tiering. | G7 |
+| FR-42 | Execution mode: before the first execute chunk, ask the user once whether to run in-line in this session or delegated to sub-agents on cost-effective models, with a recommendation and a one-line reason. Count the chunks in `strategy.md`, or one step when the strategy skip is recorded. Recommend delegated when there is more than one step, and in-line for one step or none or when every step is on the most capable tier (high or unknown risk). Do not ask again when the choice is recorded or already stated, and a resumed run reuses it. | G6, G7 |
+| FR-43 | The user's choice, not a tier recommendation, authorizes delegating only this feature's implementation chunks. It never authorizes commit, push, install, or a destructive action, and a denied action or tool is never delegated. Delegates run one at a time in strategy order. A delegate's claim is not evidence: the executing agent runs the check and records the evidence, and delegation never weakens, skips, or deletes a test or gate. | G5, G6 |
+| FR-44 | A harness that cannot delegate, or cannot ask, works in-line and says so. A harness that can delegate but cannot choose a model for the delegate runs it on the harness default and records the tier `not applied`. A tier is `applied` only when the delegate ran on a model for that tier. Record the mode, the recommendation, and who decided in an `Execution mode` field of `execution.md`. The question says delegated aims to lower cost and promises no saving (FR-40). | G6, G7 |
 
 Model selection defines no workflow states, routes, or review levels of its own. These stay defined in `lifecycle.md`, `artifacts.md`, and `safety.md`.
 
@@ -154,13 +157,14 @@ The design defines validation but no product metrics. The criteria below are tes
 3. No skill or contract names a specific language, package manager, deployment target, or named specialist agent.
 4. In scenario review, no run reports `verified` without cited evidence that meets FR-28.
 5. Each adapter states what is documented versus actually run.
-6. The model-selection router, applied to every row of the default task map, bump rule, risk override, and micro-task rule, yields the tier the contract specifies, and `tests/test_model_selection.py` passes.
+6. The model-selection router, applied to every row of the default task map, bump rule, risk override, and micro-task rule, yields the tier the contract specifies, and `tests/test_model_selection.py` passes. `tests/test_execution_mode.py` covers the execution-mode rules (FR-42 to FR-44).
 
 ## 9. Constraints and assumptions
 
 - The kit runs in whatever permissions the harness grants. It cannot assume tools exist.
 - Native harness behavior may change, so mappings need re-checking against official documentation (FR-22).
 - No harness runtime has been run against the kit. Behavior in OpenCode, Claude Code, and Codex is documented expectation, and the scenarios are unrun specifications.
+- That Claude Code, OpenCode, and Codex can choose a model for a delegate is user-supplied (2026-10-31) and not checked against their documentation. The adapters label it that way.
 
 ## 10. Open questions
 

@@ -8,8 +8,11 @@ A harness-neutral set of six lifecycle skills (define, assess, strategize, execu
 - `contracts/`: the authoritative policy. [lifecycle](contracts/lifecycle.md), [artifacts](contracts/artifacts.md), [safety](contracts/safety.md), [model-selection](contracts/model-selection.md).
 - `adapters/`: capability mappings and manual setup. [generic](adapters/generic.md), [opencode](adapters/opencode.md), [claude-code](adapters/claude-code.md), [codex](adapters/codex.md).
 - `scripts/validate_kit.py`: read-only structural validator.
+- `scripts/update_installed.py`: refreshes an existing manual install for OpenCode, Claude Code, or Codex.
 
 Adapters map harness capabilities (discovery, reading, editing, search, command execution, questions, task tracking, delegation, evidence) and define fallbacks. They never change lifecycle policy. Local governing instructions and the harness's actual permissions still apply.
+
+Before implementation starts, execute asks once whether to run in-line in this session or with sub-agents on cost-effective models, and recommends one by the size of the plan. Delegation is optional and never required; a harness without it works in-line.
 
 ## Local workflow storage
 
@@ -19,7 +22,18 @@ Generated SDLC artefacts and local workflow files live in `.sdlc/` at the projec
 
 Skills point outside their own folder, for example `../../contracts/lifecycle.md` from `skills/sdlc-define/SKILL.md`. Those references only resolve when `skills/`, `contracts/`, and `adapters/` keep their relative positions. Installing an isolated skill directory is unsupported unless every reference it uses is included and validated. Copying only `skills/sdlc-define` breaks every shared reference.
 
-There is no installer: this kit does not copy, link, or edit configuration for you. Setup is manual and needs explicit user permission. Follow the "Manual setup" section of your adapter. Each one covers collision checks (never overwrite), reload, invocation, and a manual-load fallback that uses the actual absolute bundle root.
+There is no installer: setup is manual and needs explicit user permission. Follow the "Manual setup" section of your adapter. Each one covers collision checks (never overwrite), reload, invocation, and a manual-load fallback that uses the actual absolute bundle root.
+
+## Refresh an existing install
+
+`scripts/update_installed.py` refreshes an existing manual install in place. With no arguments it updates every supported harness that is already installed on the machine; name `opencode`, `claude-code`, or `codex` to select one.
+
+```text
+python3 scripts/update_installed.py --dry-run  # show planned changes
+python3 scripts/update_installed.py            # update installed harnesses
+```
+
+It never edits harness configuration. It copies only bundle files, refuses to overwrite files it did not install or that changed since the last run (unless `--force`), adopts an existing unmanifested kit layout, keeps a backup under `~/.local/state/sdlc-kit/backups/`, removes previously installed files that the bundle no longer contains, and validates each destination with `validate_kit.py`. Default locations are `$XDG_CONFIG_HOME/opencode/skills/sdlc-kit`, `~/.claude`, and `~/.agents`.
 
 Symlinks and wrappers are not assumed to preserve the base path that relative references resolve against. If a reference does not resolve through a link, load the skills from the absolute bundle root instead.
 

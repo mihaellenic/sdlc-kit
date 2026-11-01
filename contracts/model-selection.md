@@ -70,8 +70,22 @@ The recommendation is recorded as a `Model tier` metadata field on every canonic
 
 Every phase report, including `status`, states the recommended tier for that phase.
 
+## Execution mode
+
+Before the first execute chunk, the user chooses how the chunks run: in-line, where this session does every chunk, or delegated, where sub-agents on cost-effective models do them. This section changes no tier, workflow state, route, or review level.
+
+- Ask once, before the first chunk, after the plan is approved. Do not ask again when the choice is already recorded or the user already stated it. A resumed run reuses the recorded choice unless the user changes it.
+- Show a recommendation with a one-line reason. Count the chunks in `strategy.md`; when the strategy skip is recorded, count one step. More than one step: recommend delegated. One step or none: recommend in-line. When every step is on the most capable tier because risk is high or unknown, recommend in-line, since delegating would not lower cost.
+- Say that delegated aims to lower cost and never promises a saving, and that the tier of a chunk may not be applied.
+- When the harness cannot delegate, or has no way to ask, work in-line and say why. When a harness can delegate but cannot choose a model for the delegate, delegation still runs on the harness default model and the tier is recorded `not applied`.
+- The user's choice, not a tier recommendation, authorizes delegating this feature's implementation chunks. It does not authorize commit, push, install, or any destructive action, and a denied action or tool is never delegated.
+- Run one delegate at a time in strategy order, each chunk at its recommended tier. Give the delegate the chunk's scope, requirement IDs, check, and gate.
+- A delegate's claim is not evidence. The executing agent runs the check and records the evidence in `execution.md`. Delegation never weakens, skips, or deletes a test or a gate.
+- A tier is `applied` only when the delegate really ran on a model for that tier; otherwise it is `not applied`, with the reason. Escalation starts a new delegate at the next tier under the limits in Escalation.
+- Record the choice in an `Execution mode` field in the `execution.md` metadata: the mode, the recommendation, and whether the user chose it, had already stated it, or the harness could not delegate.
+
 ## Advisory only
 
-- A recommendation never switches a model, authorizes delegation, or overrides the user's or the harness's model setting. Delegation stays optional and authorization-dependent under [safety.md](safety.md).
+- A recommendation never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation, which stays optional and authorization-dependent under [safety.md](safety.md).
 - The router runs even when the harness cannot select models. The recommendation is still reported and is labeled `not applied`.
 - Cost and speed effects of tiering are not measured or claimed by this contract.

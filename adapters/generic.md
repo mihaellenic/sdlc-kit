@@ -15,7 +15,7 @@ Lifecycle behavior is defined only by the authoritative shared contracts: [lifec
 | Command execution | Whatever capability runs commands in the user's environment, under its permissions. | Record every check that needs a command as `unverified` or `blocked` with the limitation. There is no fallback that produces evidence. |
 | Questions | An interactive question capability if offered. | Ask in chat, stop, and wait for the answer; never assume one. |
 | Task tracking | A task-list capability if offered. | A checklist inside the phase artifact, updated as work proceeds. |
-| Delegation | Optional. Use a delegation capability only when offered and authorized. | Single-agent sequential work; the lifecycle never requires delegation. |
+| Delegation | Optional. Use a delegation capability only when offered and authorized; used for delegated execution only when the user chooses it (Execution mode in Model selection). | Single-agent sequential work; the lifecycle never requires delegation. |
 | Evidence collection | Evidence records from real runs and real observations, in the form [artifacts](../contracts/artifacts.md) defines. | Observations from reading, labeled as reading; checks that could not run stay `unverified` or `blocked`. |
 
 ## Fallback rules
@@ -44,8 +44,9 @@ There is no installer. Place the complete bundle (`skills/`, `contracts/`, `adap
 
 The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
 
-- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The recommendation is advisory. It never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation.
 - The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how a generic harness lets a skill choose a model is not documented here.
+- Execution mode: the user's choice between in-line and delegated execution is defined in [model-selection](../contracts/model-selection.md#execution-mode). Delegated execution uses this adapter's delegation capability. A generic harness may or may not let you choose a model for a delegate; nothing is assumed about it. Where it does not, delegation runs on the harness default model and the tier is recorded `not applied`.
 - The families below are examples that may go stale. They are not requirements, and the contract names none of them.
 
 - Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.

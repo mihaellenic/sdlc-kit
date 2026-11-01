@@ -17,7 +17,7 @@ Every row is resolved at run time: use whichever offered capability serves the p
 | Command execution | The offered capability that runs commands, discovered at run time and subject to the session's approval and sandbox settings. | Mark affected checks `unverified` or `blocked` with the limitation; no fallback produces evidence. |
 | Questions | An offered capability for asking the user, if any. | Ask in chat, stop, and wait for the answer. |
 | Task tracking | An offered task or plan capability, if any. | Artifact checklist in the phase artifact. |
-| Delegation | An offered delegation capability, if any and authorized. Optional, never required. | Single-agent sequential work. |
+| Delegation | An offered delegation capability, if any and authorized. Optional, never required; used for delegated execution only when the user chooses it (Execution mode in Model selection). | Single-agent sequential work. |
 | Evidence collection | Real outputs of real runs and real read observations, recorded in the form [artifacts](../contracts/artifacts.md) defines. | Observations labeled as reading; unrun checks stay `unverified` or `blocked`. |
 
 ## Fallback rules
@@ -50,8 +50,9 @@ Path base: the docs say Codex supports symlinked skill folders and follows the t
 
 The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
 
-- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The recommendation is advisory. It never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation.
 - The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how Codex lets a skill choose a model is not documented here.
+- Execution mode: the user's choice between in-line and delegated execution is defined in [model-selection](../contracts/model-selection.md#execution-mode). Delegated execution uses this adapter's delegation capability. Codex can choose a model for a delegate: user-supplied, not checked against its documentation, supplied 2026-10-31. If that does not hold in your session, delegation runs on the harness default model and the tier is recorded `not applied`.
 - The families below are examples that may go stale. They are not requirements, and the contract names none of them.
 
 - GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.

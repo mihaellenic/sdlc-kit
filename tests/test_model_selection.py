@@ -75,7 +75,8 @@ class ModelSelectionContract(unittest.TestCase):
     def test_recommendations_are_advisory(self):
         lower = contract().lower()
         self.assertIn("advisory", lower)
-        self.assertIn("never switches a model, authorizes delegation", lower)
+        self.assertIn("recommendation never switches a model", lower)
+        self.assertIn("never authorizes delegation", lower)
         self.assertIn("runs even when the harness cannot select models", lower)
         self.assertIn("`not applied`", lower)
 

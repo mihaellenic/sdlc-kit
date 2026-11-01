@@ -17,7 +17,7 @@ Tool names are those the tools reference lists; some are model-, platform-, or c
 | Command execution | `Bash` (or `PowerShell` where available), subject to permission rules. | Mark affected checks `unverified` or `blocked` with the limitation; no fallback produces evidence. |
 | Questions | `AskUserQuestion`. | Ask in chat, stop, and wait for the answer. |
 | Task tracking | `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`, or `TodoWrite`, only on models and settings where the reference says they are provided. | Artifact checklist in the phase artifact. |
-| Delegation | `Agent` (subagents) where offered and authorized. Optional, never required. | Single-agent sequential work. |
+| Delegation | `Agent` (subagents) where offered and authorized. Optional, never required; used for delegated execution only when the user chooses it (Execution mode in Model selection). | Single-agent sequential work. |
 | Evidence collection | Real outputs of `Bash` runs and real `Read` observations, recorded in the form [artifacts](../contracts/artifacts.md) defines. | Observations labeled as reading; unrun checks stay `unverified` or `blocked`. |
 
 ## Fallback rules
@@ -50,8 +50,9 @@ Path base: the docs describe symlinks to skill folders (the target's `SKILL.md` 
 
 The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
 
-- The recommendation is advisory. It never switches a model, authorizes delegation, or overrides the user's or the harness's model setting.
+- The recommendation is advisory. It never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation.
 - The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how Claude Code lets a skill choose a model is not documented here.
+- Execution mode: the user's choice between in-line and delegated execution is defined in [model-selection](../contracts/model-selection.md#execution-mode). Delegated execution uses this adapter's delegation capability. Claude Code can choose a model for a delegate: user-supplied, not checked against its documentation, supplied 2026-10-31. If that does not hold in your session, delegation runs on the harness default model and the tier is recorded `not applied`.
 - The families below are examples that may go stale. They are not requirements, and the contract names none of them.
 
 - Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
