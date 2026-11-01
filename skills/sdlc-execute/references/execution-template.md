@@ -12,6 +12,7 @@
 - Execution mode: <in-line | delegated>; recommended <in-line | delegated> because <one-line reason>; <user chose | user had already stated it | harness could not delegate>
 - Model mapping: <tier to exact model ID, with model authorization source and date | not applicable (in-line)>
 - Model tier: <tier, one-line reason, applied | not applied>
+- Tracking: <recorded | unavailable, with reason>; tracking is not evidence of any gate
 
 ## Workflow state
 

@@ -72,6 +72,16 @@ This is Claude Code's procedure for the portable [delegated selection](../contra
 
 Evidence, 2026-11-01: in one session, one delegate each on haiku, sonnet and opus recorded the expected exact ID (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`) on every assistant turn, with matching `requestedModel` and `meta.json` alias. The parent ran on sonnet, so the sonnet match alone cannot tell an override from the default; the alias and `requestedModel` support, but do not prove, that the override was passed. Each delegate ended on the harness hand-back call, so a strict normal-finish check failed. These are small scoped probes; they do not cover other prompts, tasks or configurations, and are not a guarantee.
 
+## Status tracking
+
+Optional capabilities for the per-feature `status.json` record. The record, its permission, and the helper are defined only in [artifacts](../contracts/artifacts.md#feature-status-tracking), [lifecycle](../contracts/lifecycle.md#tracking-write-exception), and the [tracking helper guide](../skills/sdlc-status/references/status-tracking.md); this adapter restates none of them and changes none.
+
+- Clock: a trustworthy UTC clock source for timestamps and elapsed time. No clock tool is documented in the tools page used here; a `Bash` command may supply one if permitted. Without a clock, timestamps and elapsed time stay unknown.
+- Telemetry: the Model selection evidence above read `message.model` from a delegate transcript. Token counts and cost were not examined there, so nothing is assumed about them. Record only what is actually exposed. A recommended tier is never an observed model; the two are recorded apart.
+- Safe persistence: the bundled standard-library helper writes `status.json` by atomic rename of a temporary sibling (best effort, no crash-durability guarantee). It needs `python3`, `Bash` under the active permission mode (including any prompt), and a permitted write to the selected feature directory.
+- When any of these is unavailable, say "tracking unavailable" and continue the phase. Record unknown values with their reasons. Never invent, estimate, or look up timestamps, durations, models, tokens, or cost. Never install anything, and never bypass a denied write (see Permission boundaries). Canonical artifacts and gates are unaffected.
+- No native tracking support or telemetry is claimed. Runtime behavior is untested here; treat every item as unconfirmed until a user checks it in their own session.
+
 ## Sources
 
 Documentation checked on 2026-10-31:

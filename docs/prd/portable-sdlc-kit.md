@@ -139,6 +139,16 @@ Source: Decision ownership and Chat reports in `contracts/lifecycle.md`.
 | --- | --- | --- |
 | FR-41 | Chat reports are short and in plain language: outcome, what the user must decide, next step. IDs and contract terms stay in the artifacts unless the user asks. | G8 |
 
+### 6.8 Feature status tracking
+
+Source: Feature status tracking in `contracts/artifacts.md` and the Tracking write exception in `contracts/lifecycle.md`.
+
+| ID | Requirement | Goal |
+| --- | --- | --- |
+| FR-45 | A feature may carry a `status.json` beside its artifacts. It is a supporting file, not a sixth canonical artifact, and never proof of verification. Status never writes, repairs, or trusts it over canonical artifacts and evidence. | G3, G5 |
+| FR-46 | Define, assess, strategize, execute, and verify record into it only after the feature is selected. Tracking is prospective only and never reconstructs history. Missing values stay unknown with a reason, never zero. Usage is recorded only when the harness exposes it, and is never invented. | G5 |
+| FR-47 | Writes use a standard-library Python helper bundled with the status skill, single-writer, via a temporary sibling and rename. Concurrent writers are unsupported and there is no crash-durability guarantee. Without `python3` or a permitted write, report "tracking unavailable"; never install anything or bypass a denial. | G5, G6 |
+
 ## 7. Packaging and distribution
 
 | ID | Requirement |
@@ -147,6 +157,7 @@ Source: Decision ownership and Chat reports in `contracts/lifecycle.md`.
 | PK-2 | Distributed content is Markdown. Local validation uses the Python standard library, as development tooling only and not a requirement on consuming projects. |
 | PK-3 | Skills reference shared contracts by relative path, so the bundle installs as a whole. Installing an isolated skill directory is unsupported. |
 | PK-4 | There is no installer. Each adapter documents manual setup, collision checks (never overwrite), reload, invocation, and a manual-load fallback. |
+| PK-5 | The status tracking helper and its guide live under `skills/sdlc-status/references/` and travel with the complete bundle. The helper is optional and runs only when explicitly invoked. |
 
 ## 8. Success criteria
 
@@ -164,6 +175,7 @@ The design defines validation but no product metrics. The criteria below are tes
 - The kit runs in whatever permissions the harness grants. It cannot assume tools exist.
 - Native harness behavior may change, so mappings need re-checking against official documentation (FR-22).
 - No harness runtime has been run against the kit. Behavior in OpenCode, Claude Code, and Codex is documented expectation, and the scenarios are unrun specifications.
+- Status tracking behavior in OpenCode, Claude Code, and Codex (clock, telemetry, permitted writes) is untested. Helper and distribution tests use isolated fixtures and are not installation or runtime evidence.
 - That Claude Code, OpenCode, and Codex can choose a model for a delegate is user-supplied (2026-10-31) and not checked against their documentation. The adapters label it that way.
 
 ## 10. Open questions

@@ -18,6 +18,12 @@ Before implementation starts, execute asks once whether to run in-line in this s
 
 Generated SDLC artefacts and local workflow files live in `.sdlc/` at the project root. Each feature uses `.sdlc/<feature-id>/` for its five canonical artefacts and supporting files (logs, baseline results, evidence, scratch files). Requested project-wide reports use `.sdlc/_reports/`; status otherwise stays in chat. An explicit user choice can override these paths. See the [artifact contract](contracts/artifacts.md) for migration and collision rules; existing `specs/` directories are not moved automatically.
 
+## Feature status tracking
+
+A feature may carry a `status.json` beside its artifacts. It is a supporting file, not a sixth canonical artifact, and no phase requires it. It is never proof of verification: canonical artifacts and current evidence win, and status never writes it, repairs it, or trusts it over them. Define, assess, strategize, execute, and verify record into it once the feature is selected. Tracking is prospective only: it never reconstructs history for earlier work. Missing values stay unknown with a reason, never zero, and model, token, and cost usage is recorded only when the harness actually exposes it.
+
+Writes go through a standard-library Python helper bundled with the status skill ([guide](skills/sdlc-status/references/status-tracking.md)), copied with the rest of the bundle. It is single-writer: concurrent writers are unsupported, and there is no crash-durability guarantee. It needs `python3` and a permitted write; otherwise the phase reports "tracking unavailable" and carries on. The record is defined in the [artifact contract](contracts/artifacts.md#feature-status-tracking). Its behavior in each harness is untested.
+
 ## Install the complete bundle
 
 Skills point outside their own folder, for example `../../contracts/lifecycle.md` from `skills/sdlc-define/SKILL.md`. Those references only resolve when `skills/`, `contracts/`, and `adapters/` keep their relative positions. Installing an isolated skill directory is unsupported unless every reference it uses is included and validated. Copying only `skills/sdlc-define` breaks every shared reference.

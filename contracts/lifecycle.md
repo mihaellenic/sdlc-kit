@@ -92,6 +92,16 @@ When evidence about a feature's state conflicts, resolve it in this order:
 4. `verified` requires `implemented` first, and current evidence with outcome `verified` for every required criterion and, for high risk, the review gate met. Current evidence with outcome `failed`, `blocked`, or `unverified` does not satisfy a criterion and never supports the `verified` state. Evidence that predates a change to its inputs, or whose input fingerprint differs from the inputs now, is not current.
 5. Changed inputs invalidate dependent evidence and require re-evaluation of the dependent phases. A feature that was `verified` returns to `implemented` until evidence is refreshed.
 
+## Tracking write exception
+
+After unambiguous feature selection and permitted path discovery, define, assess, strategize, execute, and verify automatically maintain only the selected feature's `status.json`, under the field/event contract in [artifacts.md](artifacts.md). This is an explicit exception to their artifact-only write limits, not a source-write permission. It permits only that JSON and uniquely named writer-owned temporary siblings in the same feature directory; no arbitrary supporting files, other feature records, installed files, or parent-directory discovery by mutation. Creation of the selected feature directory is allowed only when the phase is already authorized to create its canonical artifact there. Existing features without JSON remain valid and initialize prospectively on their next mutating phase, never by reconstructing missing history.
+
+Record phase start before phase work and phase end when control permits, including draft definitions and blocked/failed early exits. Record execution chunk-attempt start/end at actual gate-attempt boundaries, keeping retries distinct and linking canonical evidence references. Capture a snapshot when canonical facts change and at phase end. A start is not phase completion; a draft is not `defined`. On hard interruption, leave open runs/attempts incomplete; do not fabricate end observations. When a blocker or denial occurs before a writer is usable, disclose unavailable tracking rather than claim an event was persisted. Recording failure never erases canonical progress, satisfies a gate, or upgrades state.
+
+Safe persistence is single-writer and capability-based, not a command/tool requirement. Validate existing and candidate records, feature identity, version, event references, and derived fields before replacement. Refuse symlinks (including unsafe feature-directory path components), nonregular destinations, malformed records, unsupported versions, and identity mismatch without overwrite or automatic repair. Serialize valid JSON to a uniquely created temporary sibling, then use atomic replacement only when permitted and supported. On serialization/write/replacement failure preserve previous bytes and report the limitation; remove only temporary files created by this write. Never truncate the destination in place or delete unrelated temporary files. Lack of commands, safe replacement, or permission means tracking unavailable, not installation, bypassing denial, unsafe fallback, or a false persistence claim. A manual fallback must provide the same validation and safe persistence guarantees or not write. Concurrent writers and recovery/migration of rejected records require separately authorized work.
+
+Status reads canonical artifacts first, resolves current lifecycle state and blockers using State precedence, and checks evidence fingerprints before consulting the JSON snapshot. Missing/malformed/unsupported JSON is a tracking limitation, not a missing prerequisite. Mark stale, conflicting, or uncheckable snapshots explicitly and report the canonical-supported state and next action instead; cached `verified` cannot override changed inputs. Neither status nor a separately requested status report creates, updates, or repairs tracking. Tracking and writer temporary files are excluded from dependent evidence fingerprints, like evidence outputs, unless a check intentionally tests fixed tracking fixtures; automatic recording must not self-invalidate unrelated evidence.
+
 ## Phase contracts
 
 Every phase contract uses the same seven fields. Values in these contracts must agree with Routing and State precedence above.
@@ -103,7 +113,7 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Allowed skips: none.
 - Required artifacts: none.
 - Evidence: none produced; unresolved user-owned choices are asked rather than assumed, and technical choices are decided and recorded (see Decision ownership).
-- Read-only: no. Writes only `definition.md` and never changes source files or runs implementation.
+- Read-only: no. Writes only `definition.md`, except the Tracking write exception; never changes source files or runs implementation.
 - State precedence: follow the State precedence section of this contract.
 
 ### assess
@@ -113,7 +123,7 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Allowed skips: low-risk trivial only, recorded in the definition.
 - Required artifacts: `definition.md`.
 - Evidence: observations with file or command references; no claims without an observation.
-- Read-only: source. Writes only `assessment.md`.
+- Read-only: source. Writes only `assessment.md`, except the Tracking write exception.
 - State precedence: follow the State precedence section of this contract.
 
 ### strategize
@@ -123,7 +133,7 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Allowed skips: low-risk trivial, low-risk simple; each recorded in the definition.
 - Required artifacts: `definition.md`; `assessment.md` unless skipped.
 - Evidence: gates name the check that will produce evidence; no results are claimed.
-- Read-only: source. Writes only `strategy.md`.
+- Read-only: source. Writes only `strategy.md`, except the Tracking write exception.
 - State precedence: follow the State precedence section of this contract.
 
 ### execute
@@ -133,7 +143,7 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Allowed skips: none.
 - Required artifacts: `definition.md`; `assessment.md` and `strategy.md` unless skipped under Routing.
 - Evidence: command results are recorded with the fields in the evidence record; they support `implemented`, not `verified`.
-- Read-only: no. Changes source within the approved scope.
+- Read-only: no. Changes source within the approved scope, writes `execution.md`, and applies only the Tracking write exception for automatic tracking.
 - State precedence: follow the State precedence section of this contract.
 
 ### verify
@@ -143,7 +153,7 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Allowed skips: none.
 - Required artifacts: `definition.md`, `execution.md`.
 - Evidence: fresh evidence records for every required criterion; stale or missing evidence is `unverified`. For high risk, a current risk-specific review record per affected risk is required (see Risk-specific review gate).
-- Read-only: source. Writes only `verification.md` and never edits source to make a check pass.
+- Read-only: source. Writes only `verification.md`, except the Tracking write exception; never edits source to make a check pass.
 - State precedence: follow the State precedence section of this contract.
 
 ### status
@@ -153,5 +163,5 @@ Every phase contract uses the same seven fields. Values in these contracts must 
 - Allowed skips: none.
 - Required artifacts: none; reports what is present and what is missing.
 - Evidence: reads recorded evidence and checks currency; never generates or upgrades evidence.
-- Read-only: yes. Modifies nothing, unless the user explicitly requests a report file, in which case it writes only that named file.
+- Read-only: yes. Modifies nothing, unless the user explicitly requests a report file, in which case it writes only that named file; never writes or repairs `status.json`, even when a report is requested.
 - State precedence: follow the State precedence section of this contract.

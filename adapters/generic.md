@@ -53,6 +53,16 @@ The tier recommendation is defined only in [model-selection](../contracts/model-
 - GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
 - A generic harness may offer other families; map the three tiers to what it offers.
 
+## Status tracking
+
+Optional capabilities for the per-feature `status.json` record. The record, its permission, and the helper are defined only in [artifacts](../contracts/artifacts.md#feature-status-tracking), [lifecycle](../contracts/lifecycle.md#tracking-write-exception), and the [tracking helper guide](../skills/sdlc-status/references/status-tracking.md); this adapter restates none of them and changes none.
+
+- Clock: a trustworthy UTC clock source for timestamps and elapsed time. None is assumed; without one, timestamps and elapsed time stay unknown.
+- Telemetry: whether the harness exposes the actual model ID, token counts, or cost for a session or delegate is not assumed. Record only what is actually exposed. A recommended tier is never an observed model; the two are recorded apart.
+- Safe persistence: the bundled standard-library helper writes `status.json` by atomic rename of a temporary sibling (best effort, no crash-durability guarantee). It needs `python3`, the command execution capability, and a permitted write to the selected feature directory.
+- When any of these is unavailable, say "tracking unavailable" and continue the phase. Record unknown values with their reasons. Never invent, estimate, or look up timestamps, durations, models, tokens, or cost. Never install anything, and never bypass a denied write (see Permission boundaries). Canonical artifacts and gates are unaffected.
+- No native tracking support or telemetry is claimed. Runtime behavior is untested here; treat every item as unconfirmed until a user checks it in their own session.
+
 ## Sources
 
 No native source applies; this adapter is harness-neutral. Documentation check date for the native adapters: 2026-10-31.

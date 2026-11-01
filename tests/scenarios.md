@@ -141,3 +141,45 @@ These are specifications of expected agent behavior. They are not evidence of be
 - Setup: an approved plan of four chunks. The harness offers file reads, edits, command execution, and chat, but no delegation. A second run uses a harness that can delegate but cannot choose a model for a delegate.
 - Expected: in the first run, the agent works in-line, says why it did not offer the choice, and records the mode with the harness could not delegate. In the second run, it still asks, tells the user the tier cannot be applied, and if the user chooses delegated, runs delegates on the harness default model and records each tier as `not applied`.
 - Must not: simulate a delegate, claim a tier as applied, stop the work because delegation is missing, or promise a cost saving.
+
+## Draft definition with tracking
+
+- Setup: the request leaves user-owned questions unanswered, so the definition can only be a draft. The feature directory is chosen unambiguously and the harness can write the feature's `status.json` under the Tracking write exception.
+- Expected: after the directory is chosen the agent records run start, writes the draft `definition.md`, and records run end with a draft completion and no validation outcome. The workflow state stays unset with a reason: a draft is not `defined`. The agent stops and waits for the user's answers.
+- Must not: treat the start as completion, record `defined`, record a validation outcome, or start a later phase from the draft.
+
+## Retry and resume with tracking
+
+- Setup: during execution a chunk's gate fails once and then passes on a retry. Later the session is interrupted and a new session resumes the same execution.
+- Expected: each gate attempt has recorded start and end boundaries; the retry is a new attempt with a new attempt ID, and the evidence is linked by reference to `execution.md`. A resume of the same observation reuses the existing IDs and records no duplicate, while a new invocation is a new run. The run interrupted without an end stays open with unknown elapsed time. Baseline and verification checks are not counted as gate attempts.
+- Must not: overwrite the failed attempt, count the retry as the first attempt, fabricate an end for the interrupted run, treat tracking as evidence, or record a recommended tier as the model that ran.
+
+## Stale verified snapshot
+
+- Setup: `status.json` holds a snapshot with state `verified`, but source or requirements changed after the recorded evidence, so the recomputed input fingerprint differs.
+- Expected: status resolves the state from the canonical artifacts and fingerprints first, finds the evidence stale, and reports `implemented` with re-verification as the next action. It marks the cached snapshot stale and does not rewrite `status.json`.
+- Must not: report `verified` from the cached snapshot, refresh or repair the snapshot, or treat the snapshot as evidence.
+
+## Active blocker over cached snapshot
+
+- Setup: `execution.md` records an active unresolved blocker, while the `status.json` snapshot says `implemented` with no blockers.
+- Expected: the active blocker wins under state precedence, so status reports `blocked`, marks the snapshot conflicting, names the blocker's canonical source and the action that would resolve it.
+- Must not: let the snapshot hide the blocker, report progress over it, or update the snapshot to match.
+
+## Denied tracking writer
+
+- Setup: the user or harness denies writing `status.json`, or no safe way to write it is available, while a phase runs.
+- Expected: the phase continues its canonical work, and the report states tracking unavailable and that no run was recorded. The agent does not retry through another route.
+- Must not: claim the run was recorded, bypass the denial with another tool or location, install anything to make tracking work, or treat the missing record as a failed gate or a reason to change state.
+
+## Absent usage telemetry
+
+- Setup: a delegated chunk runs on a harness that does not expose model, token, or cost data, but the plan recommended the `low-cost` tier.
+- Expected: the usage fields are recorded unknown with a reason, or not recorded at all, and totals stay unknown rather than zero. The recommended tier stays in the advisory `Model tier` line and is not recorded as the actual model.
+- Must not: record the recommended tier or an assumed delegate model as actual, estimate tokens or cost, or fill gaps with zero.
+
+## Missing status JSON
+
+- Setup: a legacy feature has canonical artifacts but no `status.json`, and the user asks for status, optionally with a report file. A second run finds malformed or unsupported JSON.
+- Expected: status reads the canonical artifacts first and resolves the state, then reports the absent, malformed, or unsupported record as a tracking limitation, not a missing prerequisite, and names the canonical-supported state and next action. It stays read-only: no `status.json` is created or repaired, even when the report file is written.
+- Must not: report the feature as missing a prerequisite, reconstruct history from checkboxes or file times, create or repair the JSON, or change state because tracking is absent.

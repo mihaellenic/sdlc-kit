@@ -21,6 +21,10 @@ Map every requirement to current evidence and report one of four outcomes. Write
 10. **Authorization.** Do not commit, stage, install, push, or reset without explicit user authorization naming that action. Never weaken, skip, delete, or loosen a test or gate to reach green; fix belongs to execution, so report the conflict.
 11. **Report.** Follow [chat reports](../../contracts/lifecycle.md#chat-reports) and state the overall outcome, scope, per-requirement outcomes, stale or unavailable checks, the report limits, and the next phase (execute to fix, re-verify, or user decision). Include a `Model tier` line: the recommended tier for this phase from the [model-selection router](../../contracts/model-selection.md#router), with its reason and `not applied` unless the harness applied it. It is advisory only.
 
+## Tracking
+
+Once the feature is selected unambiguously and its directory found, record run start before step 1 and run end when control permits, including blocked and early exits, through the [Tracking write exception](../../contracts/lifecycle.md#tracking-write-exception); fields and events are in [artifacts.md](../../contracts/artifacts.md#feature-status-tracking) and usage handling in [status-tracking.md](../sdlc-status/references/status-tracking.md). Read each boundary clock at that moment; never estimate, round, or backfill a timestamp ([guide](../sdlc-status/references/status-tracking.md#boundary-clocks-and-phase-outcomes)). A start is not completion. A hard-interrupted run stays open: never fabricate an end. If the writer is denied, unavailable, or not usable before the feature is selected, say tracking unavailable; never claim it persisted, bypass the denial, or install anything. Tracking never satisfies a gate or upgrades state. Record run boundaries only. Tracking output is excluded from input fingerprints, as evidence outputs are; tracking is not evidence.
+
 ## Stop and ask
 
 - The definition or execution record is missing, draft, or stale, or the feature to verify is ambiguous (never pick one silently).

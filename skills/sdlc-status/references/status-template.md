@@ -33,6 +33,11 @@ Artifacts present and missing:
 
 - <evidence or review record | input changed after it> or <none>
 
+## Tracking
+
+- Tracking record: <present | absent | stale | conflicting | limitation: missing, malformed, or unsupported>
+- Disagreement with canonical state: <what differs | none>. Read-only here; it never changes the state above.
+
 ## Limitations
 
 - Not run by this report: <checks, commands>. Currency was judged from recorded metadata and revision state. <other limits>

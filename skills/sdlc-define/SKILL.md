@@ -5,7 +5,7 @@ description: Use when a change request needs requirements, measurable acceptance
 
 # Define
 
-Turn a request into a `definition.md` that later phases can rely on. This phase writes only that file and never changes source or runs implementation. Policy lives in the shared contracts: states, routing, and skips in [lifecycle.md](../../contracts/lifecycle.md), artifact location and metadata in [artifacts.md](../../contracts/artifacts.md), authorization and capability limits in [safety.md](../../contracts/safety.md). Follow them; do not restate them here.
+Turn a request into a `definition.md` that later phases can rely on. This phase writes only that file, apart from the tracking record below, and never changes source or runs implementation. Policy lives in the shared contracts: states, routing, and skips in [lifecycle.md](../../contracts/lifecycle.md), artifact location and metadata in [artifacts.md](../../contracts/artifacts.md), authorization and capability limits in [safety.md](../../contracts/safety.md). Follow them; do not restate them here.
 
 ## Steps
 
@@ -17,6 +17,10 @@ Turn a request into a `definition.md` that later phases can rely on. This phase 
 6. **Fix scope and assumptions.** List in scope and out of scope. Record each assumption as confirmed or unresolved, with the consequence if wrong.
 7. **Classify and route.** Choose complexity and risk with a one-line reason each, using the classification terms in [lifecycle.md](../../contracts/lifecycle.md). When risk is unknown, follow [unknown risk](../../contracts/lifecycle.md#unknown-risk): no shortcut, mark routing provisional, and name a provisional assessment as the next phase; do not choose a review level yet. Otherwise derive routing from the lifecycle table and record any skip in the metadata as the artifact contract requires. Re-route if either value changes later.
 8. **Report.** Follow [chat reports](../../contracts/lifecycle.md#chat-reports): the path written, what you decided for the user, any question that needs their answer, and the next phase. Do not claim anything is implemented or verified. Include a `Model tier` line: the recommended tier for this phase from the [model-selection router](../../contracts/model-selection.md#router), with its reason and `not applied` unless the harness applied it. It is advisory only.
+
+## Tracking
+
+Once step 2 selects the feature directory unambiguously, record run start before the remaining steps and run end when control permits, including drafts and early exits, through the [Tracking write exception](../../contracts/lifecycle.md#tracking-write-exception); fields and events are in [artifacts.md](../../contracts/artifacts.md#feature-status-tracking) and usage handling in [status-tracking.md](../sdlc-status/references/status-tracking.md). Read each boundary clock at that moment; never estimate, round, or backfill a timestamp ([guide](../sdlc-status/references/status-tracking.md#boundary-clocks-and-phase-outcomes)). A start is not completion, and a draft is not `defined`. A hard-interrupted run stays open: never fabricate an end. If the writer is denied, unavailable, or not usable before the feature is selected, say tracking unavailable; never claim it persisted, bypass the denial, or install anything. Tracking never satisfies a gate or upgrades state.
 
 ## Template
 

@@ -71,6 +71,16 @@ This is OpenCode's procedure for the portable [delegated selection](../contracts
 
 A small OpenCode 2.2.5 probe on 2026-11-01 observed a default delegate use `openai/gpt-6.1-sol` despite a low-cost recommendation; explicit overrides successfully used `openai/gpt-6-luna` and `openai/gpt-6.1-sol`. This is dispatch evidence, not a full SDLC execution test, a frontier-tier test, or a guarantee for other configurations. The three probes used a fixed one-line reply and no delegate tools; inherited context still costs tokens, and the tool offers no hard token cap. The original user-supplied capability note above is historical, not the sole evidence for these two tested IDs.
 
+## Status tracking
+
+Optional capabilities for the per-feature `status.json` record. The record, its permission, and the helper are defined only in [artifacts](../contracts/artifacts.md#feature-status-tracking), [lifecycle](../contracts/lifecycle.md#tracking-write-exception), and the [tracking helper guide](../skills/sdlc-status/references/status-tracking.md); this adapter restates none of them and changes none.
+
+- Clock: a trustworthy UTC clock source for timestamps and elapsed time. The V2 tools page lists no clock tool; a `shell` command may supply one if permitted. Without a clock, timestamps and elapsed time stay unknown.
+- Telemetry: the Model selection probe above read model `providerID` and `id` from completed assistant messages of a delegate session through the server API. Token counts and cost were not examined there, so nothing is assumed about them. Record only what is actually exposed. A recommended tier is never an observed model; the two are recorded apart.
+- Safe persistence: the bundled standard-library helper writes `status.json` by atomic rename of a temporary sibling (best effort, no crash-durability guarantee). It needs `python3`, `shell` under its permission (including any approval prompt), and a permitted write to the selected feature directory under the `edit` permission rules.
+- When any of these is unavailable, say "tracking unavailable" and continue the phase. Record unknown values with their reasons. Never invent, estimate, or look up timestamps, durations, models, tokens, or cost. Never install anything, and never bypass a denied write (see Permission boundaries). Canonical artifacts and gates are unaffected.
+- No native tracking support or telemetry is claimed. Runtime behavior is untested here; treat every item as unconfirmed until a user checks it in their own session.
+
 ## Sources
 
 Documentation checked on 2026-10-31 (V2 only):
