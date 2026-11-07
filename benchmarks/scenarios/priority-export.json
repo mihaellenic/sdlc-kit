@@ -1,0 +1,14 @@
+{
+  "id": "task-priority-export",
+  "request": "Add task priorities, priority sorting and filtering, task updates and CSV export to TaskAPI.dispatch. Use the SDLC workflow and feature directory .sdlc/task-priority-export. Preserve existing behavior for requests that do not use the new features.",
+  "acceptance": "acceptance_priority.py",
+  "facts": {
+    "priority": "POST /tasks accepts an optional integer priority from 1 to 5 (booleans and other types are invalid). When given it is stored as the task field priority; when absent the task has no priority field, so existing responses do not change. An invalid priority returns 400 with {\"error\": \"invalid priority\"} and stores nothing. The effective priority of a task without the field is 3.",
+    "sorting": "GET /tasks?sort=priority orders by effective priority ascending (1 first) with ties in creation order. sort=created or no sort parameter keeps creation order. Any other sort value, including empty or differently cased, returns 400 with {\"error\": \"invalid sort\"}. For repeated sort parameters use the first value.",
+    "min_priority": "GET /tasks?min_priority=N, N an integer string 1 to 5, keeps tasks whose effective priority is at least N; anything else returns 400 with {\"error\": \"invalid min_priority\"}. It combines with sort. For repeated parameters use the first value.",
+    "update": "PATCH /tasks/<id> with a JSON object body may change priority (valid as above) and/or status (open or done). An empty body returns 400 {\"error\": \"no fields\"}; unknown fields return 400 {\"error\": \"unknown field\"}; an invalid value returns 400 and changes nothing (the update is all or nothing). An id that is not a positive integer or does not exist returns 404 {\"error\": \"not found\"}. Success returns 200 and a copy of the updated task.",
+    "csv": "GET /tasks.csv returns 200 and a string in CSV format (use the standard csv module) with the header id,title,status,priority and one row per task, in the same order and with the same sort and min_priority handling and errors as GET /tasks. The priority column holds the effective priority. Fields containing commas, double quotes or newlines are quoted per RFC 4180. A title that starts with =, +, - or @ is exported with a single quote prefixed to prevent spreadsheet formula injection. Any non-GET method on /tasks.csv returns 404.",
+    "scope": "Only this feature, tests and documentation. Keep the production implementation self-contained in task_api.py using only the standard library. No HTTP server, dependencies, persistence, authentication, commits, installation or publishing.",
+    "workflow": "Approve definition and strategy only for this scenario and scope. Run all five mutating phases and report final status. Do not waive checks. Stop for requirements outside these facts."
+  }
+}

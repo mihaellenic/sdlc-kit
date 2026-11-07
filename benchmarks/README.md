@@ -23,6 +23,10 @@ python3 benchmarks/runner.py preflight --model openai/example
 The placeholder model is sufficient for preflight: it never submits a model
 prompt or requires provider credentials. It checks private paths, config sources,
 exact skill discovery, session/message access, and a question-form reply round-trip.
+Preflight waits up to 10 seconds for asynchronous skill discovery; unexpected or
+duplicate filesystem skills and paths outside the pinned bundle are rejected immediately.
+OpenCode may briefly return built-in skills before applying the profile; preflight
+waits for those to disappear and requires exactly the six pinned skills before proceeding.
 It also runs the fixture baseline and proves the requested feature is not already
 implemented. Feature acceptance failures **before** execution are expected.
 
@@ -116,7 +120,8 @@ The controller explicitly invokes define → assess → strategize → execute �
 skills. Definition and strategy approvals are limited to the scenario facts;
 they never authorize waived checks, commits, installation or publishing.
 
-Expected execution-mode questions receive a scripted inline answer. Other forms
+Expected execution-mode questions receive a scripted inline answer unless `--routing`
+is used (then a scripted delegated answer; see Tier routing below). Other forms
 or chat-only questions go to a separate no-tools scenario-user session, which
 gets only scenario facts and the question. Answers, including AI answers, are
 logged. Missing facts, invalid replies, unsupported conditional forms, unexpected
@@ -126,7 +131,128 @@ the transcript identifies this source of variation. Answer replay is future work
 
 The minimal profile denies subagents, web tools, external-directory tools, plugins,
 MCP and integration connections. Shell uses a narrow allowlist: tests, the tracking helper, `date`, read-only git inspection, hashing and output filters.
-Future model-routing/delegation scenarios need a separate explicit profile.
+Model routing and delegation are not part of the minimal profile; they are in the
+separate `--routing` profile described in the next section.
+
+## Tier routing (delegated chunks)
+
+The kit records a recommended model tier (`low-cost`, `standard` or `frontier`) for each
+execute chunk. `--routing` runs those chunks as delegates, each on the model mapped to its
+tier, so the cost and behavior of each tier can be measured. OpenCode backend only.
+
+```sh
+python3 benchmarks/runner.py run --use-opencode-auth --allow-paid \
+  --model ollama-cloud/glm-5.3 --scenario priority-export --routing \
+  --tier-model frontier=ollama-cloud/glm-5.3 standard=ollama-cloud/glm-5.3-flash \
+  low-cost=ollama-cloud/deepseek-v4.1-flash
+```
+
+A real run needs `--allow-paid` and exactly one of `--credential-env` or
+`--use-opencode-auth`, as above. `preflight` accepts the same options and checks the
+mapping without a model call.
+
+### What it is
+
+- `--routing` and `--tier-model` must be given together. `--tier-model` takes all three
+  tiers, each as `TIER=MODEL`: `low-cost=…`, `standard=…` and `frontier=…`. Missing,
+  duplicate or unknown tiers are refused.
+- Each model must be an explicit `provider/model[#variant]` that `opencode models` lists.
+  An unlisted model is refused before the run starts.
+- In this slice all three models must use the same provider as `--model`.
+- `--model` stays the session model for the whole workflow.
+
+### What the kit can and cannot do
+
+- A tier is only a recommendation, written by the kit into `execution.md`. The benchmark
+  cannot choose which chunk gets which tier, so the tier spread of a run is up to the kit.
+- Only execute chunks can run on another model. Define, assess, strategize, verify and
+  status always run on `--model`. The execute phase's own controller session also stays
+  on `--model`; only the delegated chunk sessions use the mapped models.
+- The report compares what the kit recorded with what the runner observed (see
+  Reporting below). It does not make the kit's recommendation correct.
+
+### What changes in the profile
+
+The routing profile differs from the minimal profile in these ways only:
+
+- The sub-agent tool is allowed and a `delegate` agent is defined (both unverified, see
+  below). The minimal profile still denies sub-agents.
+- The worker prompt says to delegate only execute chunks, one at a time, and only on the
+  approved mapped models.
+- The execution-mode question is answered "delegated". The mapping question is approved
+  with exactly the tier-to-model mapping, including explicit variants and each model's
+  assigned tier. Scripted replies accept only bounded question wording and exact option
+  labels/values; extra instructions, swapped tiers, changed variants and bundled permissions
+  are not scripted. No fallback to the default model, commit, install or publish is approved.
+- Any other form or chat question goes to the scenario responder, which sees only the
+  scenario facts. If the facts do not answer it, the run is blocked.
+
+The minimal profile (no `--routing`) is unchanged: sub-agents are denied and
+execution-mode questions are answered inline.
+
+### Failure rule
+
+- If a delegate session uses a model outside the mapping, the run stops with the reason
+  `delegate used an unmapped model: <model>`. The report outcome stays `blocked`, not
+  `passed`. A mapping with `#variant` accepts only that variant; one without accepts any.
+- Delegate messages count toward `--max-steps` and `--max-cost-usd`, like workflow and
+  responder messages.
+
+### Reporting
+
+`report.json` gains:
+
+- `delegate_usage`: totals for delegate sessions only. Without `--routing` it is empty.
+- `routing` (routing runs only): `tier_models`, and one `delegates` entry per delegate
+  session with `session`, `parent`, `models` and `tiers`.
+- `delegate_usage` for each phase in `phases.json` and `report.json` `phases`.
+
+Delegate usage is kept separate from `workflow_usage` and `responder_usage`; it is never
+added into them.
+
+For routing runs, `python3 benchmarks/report.py RUN` also prints:
+
+- **Delegated chunks**: one row per delegate session, with chunk, kit tier, kit applied,
+  kit requested model, kit observed model, runner observed model, runner tier, steps,
+  input and output tokens, cost and flags. A chunk is found by the delegate session ID
+  appearing in its `execution.md` section; if no single section matches, the chunk is
+  `n/a` and the row is flagged. A flag marks a disagreement: the kit says applied and the
+  observed model does not map to its recommended tier, or the kit says not applied and it
+  does; the kit's requested or observed model differs from the runner's (including conflicting
+  explicit variants; a base-only kit claim may omit an observed variant); the tier could
+  not be read; or there is no observed model. Unknown values show `n/a`, never zero.
+- **Cost by tier**: cost by the runner-observed tier and by the kit's recommended tier
+  (`not parsed` when unreadable), each with chunk count, steps, tokens, cost and the
+  number of rows with unknown cost. Below them are separate delegate, workflow and
+  responder totals. A note appears if the per-tier costs do not add up to the delegate
+  total.
+
+### Scenarios
+
+- `--scenario NAME` loads `benchmarks/scenarios/NAME.json`; the default is `filtering`.
+  Unknown names are refused.
+- `priority-export` is the larger scenario. It adds task priorities, sorting and
+  `min_priority` filtering, `PATCH /tasks/<id>` updates and CSV export with
+  formula-injection protection. It is meant to give several separately checkable chunks,
+  so more than one tier can be recommended.
+- It runs on the same fixture as `filtering` (`benchmarks/fixture`). Its trusted
+  acceptance tests are in `benchmarks/acceptance_priority.py`, evaluated the same way as
+  the filtering acceptance tests.
+- A reference solution lives only in `tests/reference/`. The test suite uses it; a run
+  never copies it.
+
+### Known unverified
+
+- The session listing (`GET /api/session` with `id` and `parentID`) used to find delegates
+  has not been observed on a real OpenCode server.
+- The `subagent:*` policy resource form and the `delegate` agent shape are unverified.
+- Whether delegates inherit the policies (edit denial, shell allowlist) is unproven.
+- The kit's real execution-mode and mapping form shapes are unseen. The mapping answer is
+  a text match and may need changing after a real run.
+- How many tiers a real run recommends is known only after a real run.
+- Whether delegate tokens and cost are exposed on delegate messages is unknown; unknown
+  cost shows `n/a`.
+- No paid routing run has been performed.
 
 ## Output and metrics
 
@@ -138,7 +264,8 @@ Future model-routing/delegation scenarios need a separate explicit profile.
   events claim per phase (empty if the skills recorded none), to compare with the observed models.
 - `messages.json`, `prompts.json`, `answers.json`, `phases.json`: inspectable trace.
 - `final.diff`: added, changed and deleted source/test/docs files; workflow artifacts
-  remain under `workspace/.sdlc/task-filtering/`.
+  remain under `workspace/.sdlc/<scenario id>/` (for example `task-filtering` for
+  `filtering`, `task-priority-export` for `priority-export`).
 - `inputs.json`: bundle/fixture/scenario hashes and runner hash, including dirty kit
   contents. `config/opencode/opencode.json` pins the profile and requested model.
 - `server.log` and private OpenCode data/logs: startup/runtime diagnostics.
@@ -165,8 +292,8 @@ inspect the retained directory rather than treating it as a success.
 have a complete-status marker, and controller-owned baseline and acceptance tests
 passed. Artifact gates are **structural**, not semantic grading of SDLC quality.
 The evaluator runs trusted tests outside the editable fixture against a copy of
-`task_api.py`; changing fixture tests cannot make acceptance pass. Additional
-validation/CSV scenarios, semantic workflow rubrics, comparisons and dashboards
+`task_api.py`; changing fixture tests cannot make acceptance pass. Further
+validation scenarios, semantic workflow rubrics, comparisons and dashboards
 are deferred.
 
 ## Isolation is not a security sandbox

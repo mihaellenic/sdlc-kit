@@ -4,18 +4,28 @@
     python3 benchmarks/report.py                 # newest run under benchmarks/runs
     python3 benchmarks/report.py RUN_DIR [--no-html] [--output FILE]
 
-Reads report.json, phases.json and messages.json only. Charts are inline SVG. A chart or column
-is shown only when the run carries the data for it; unmeasured calls are flagged, never zero-filled.
+Reads report.json, phases.json and messages.json only. A routing run also reads the kit's execution.md
+for its per-chunk table. Charts are inline SVG. A chart or column is shown only when the run carries the
+data for it; unmeasured calls are flagged, never zero-filled.
 """
 import argparse
 import html
 import json
+import math
+import re
 import sys
 from pathlib import Path
 
 RUNS = Path(__file__).resolve().parent / 'runs'
 TOKEN_KEYS = ('input', 'output', 'reasoning', 'cache_read', 'cache_write')
 COLORS = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#76b7b2', '#b07aa1', '#edc948', '#9c755f']
+SCENARIO_ID = r'[a-z0-9][a-z0-9-]*'  # same pattern as runner.py
+EXECUTION_LIMIT = 1_000_000  # bytes
+CHUNK_HEADING = re.compile(r'### (C\d+)(?!\w)')
+MARKDOWN_HEADING = re.compile(r'#{1,6}(?:\s|$)')
+TIER_WORD = re.compile(r'(?<![\w-])(low-cost|standard|frontier)(?![\w-])')
+CHUNK_HEADERS = ['chunk', 'kit tier', 'kit applied', 'kit requested', 'kit observed', 'runner observed',
+                 'runner tier', 'steps', 'input', 'output', 'cost', 'flags']
 
 
 def load(path):
@@ -136,6 +146,8 @@ def collect(run):
     flow = [m for sid in workflow_ids for m in messages.get(sid, [])] if isinstance(messages, dict) else []
     phases = report.get('phases') or []
     report['recomputed_phases'] = recompute_phases(flow, phases)
+    if report.get('routing'):
+        report['chunk_rows'] = chunk_rows(report, messages, read_execution(run, report.get('scenario')))
     return report, flow, phases
 
 
@@ -253,6 +265,277 @@ def consistency(report, flow, phases):
     return found
 
 
+def valid_cost(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+def known_sum(values):
+    known = [v for v in values if valid_cost(v)]
+    return sum(known) if known else None
+
+
+def read_execution(run, scenario):
+    """The run's kit execution.md for this scenario, or None. Symlinks are refused; reads stop at the limit."""
+    if not isinstance(scenario, str) or not re.fullmatch(SCENARIO_ID, scenario):
+        return None
+    path = run / 'workspace' / '.sdlc' / scenario / 'execution.md'
+    current = run
+    for part in path.relative_to(run).parts:
+        current = current / part
+        if current.is_symlink():
+            return None
+    try:
+        with path.open('rb') as handle:
+            data = handle.read(EXECUTION_LIMIT + 1)
+    except OSError:
+        return None
+    if len(data) > EXECUTION_LIMIT:
+        return None
+    return data.decode('utf-8', errors='replace')
+
+
+def chunk_sections(text):
+    """(chunk id, body lines) for each '### C<n>' section; a section ends at the next heading of any level."""
+    sections, current = [], None
+    for line in text.splitlines():
+        heading = CHUNK_HEADING.match(line)
+        if heading:
+            current = (heading.group(1), [])
+            sections.append(current)
+        elif MARKDOWN_HEADING.match(line):
+            current = None
+        elif current is not None:
+            current[1].append(line)
+    return sections
+
+
+def mentions(text, session):
+    return re.search(r'(?<![\w-])' + re.escape(session) + r'(?![\w-])', text) is not None
+
+
+def field_values(lines, label):
+    """Values of the `label: value` lines of a section, with list bullets removed."""
+    values = []
+    for line in lines:
+        text = re.sub(r'^\s*[-*]\s*', '', line)
+        if text.startswith(label + ':'):
+            values.append(text[len(label) + 1:].strip())
+    return values
+
+
+def field_for(lines, label, session):
+    """The value of a field when it is unambiguous for this session; None when missing or ambiguous."""
+    values = field_values(lines, label)
+    if len(values) == 1:
+        return values[0] or None
+    named = [v for v in values if mentions(v, session)]
+    return named[0] if len(named) == 1 else None
+
+
+def locate(sections, session):
+    """The one chunk section that belongs to this delegate session, or None."""
+    hits = [s for s in sections if mentions('\n'.join(s[1]), session)]
+    if len(hits) > 1:
+        hits = [s for s in hits if any(mentions(v, session) for v in field_values(s[1], 'Delegate session'))]
+    return hits[0] if len(hits) == 1 else None
+
+
+def names_model(text, observed):
+    """Match full identities; a base-only kit claim may omit an observed variant.
+
+    An explicit variant must match exactly, never fall back to the shared base.
+    Boundaries also exclude longer model IDs and longer variant suffixes.
+    """
+    for model in observed:
+        for candidate in {model, model.split('#')[0]}:
+            if re.search(r'(?<![\w./#-])' + re.escape(candidate) + r'(?![\w/#-]|\.\w)', text):
+                return True
+    return False
+
+
+def chunk_rows(report, messages, execution_md):
+    """One row per runner-observed delegate session (a chunk attempt), in report['routing']['delegates'] order.
+
+    The kit's claims come from execution.md and are compared with what the runner observed. Anything that
+    cannot be parsed or located is None, never guessed; unknown cost is None, never zero.
+    """
+    routing = report.get('routing') if isinstance(report, dict) else None
+    delegates = routing.get('delegates') if isinstance(routing, dict) else None
+    if not isinstance(delegates, list):
+        return []
+    sections = chunk_sections(execution_md) if isinstance(execution_md, str) else []
+    messages = messages if isinstance(messages, dict) else {}
+    rows = []
+    for entry in delegates:
+        session = entry.get('session') if isinstance(entry, dict) else None
+        if not isinstance(session, str):
+            continue
+        observed = [m for m in entry.get('models') or [] if isinstance(m, str)]
+        tiers = [t for t in entry.get('tiers') or [] if isinstance(t, str)]
+        section = locate(sections, session)
+        chunk = tier = applied = requested = kit_observed = None
+        flags = []
+        if section is None:
+            flags.append('session not found in execution.md')
+        else:
+            chunk, lines = section
+            tier_text = field_for(lines, 'Model tier', session)
+            if tier_text:
+                match = TIER_WORD.search(tier_text)
+                tier = match.group(1) if match else None
+                if 'not applied' in tier_text:
+                    applied = 'not applied'
+                elif 'applied' in tier_text:
+                    applied = 'applied'
+            requested = field_for(lines, 'Requested model', session)
+            kit_observed = field_for(lines, 'Observed model', session)
+            if tier is None:
+                flags.append('recommended tier not parsed')
+        if observed:
+            if tier is not None and applied == 'applied' and tier not in tiers:
+                flags.append('kit says applied but observed model maps to tiers ' + (', '.join(tiers) or 'none'))
+            if tier is not None and applied == 'not applied' and tier in tiers:
+                flags.append('kit says not applied but observed model matches the tier')
+            if requested is not None and not names_model(requested, observed):
+                flags.append('kit requested model differs from observed')
+            if kit_observed is not None and not names_model(kit_observed, observed):
+                flags.append('kit observed model differs from observed')
+        else:
+            flags.append('no observed model')
+        items = messages.get(session)
+        calls = [m for m in items if isinstance(m, dict) and m.get('type') == 'assistant'] \
+            if isinstance(items, list) else []
+        rows.append({'session': session, 'chunk': chunk, 'recommended_tier': tier, 'kit_applied': applied,
+                     'requested_model': requested, 'kit_observed_model': kit_observed,
+                     'observed_models': observed, 'runner_tiers': tiers, 'steps': len(calls),
+                     'input_tokens': known_sum(token(m, 'input') for m in calls),
+                     'output_tokens': known_sum(token(m, 'output') for m in calls),
+                     'cost': known_sum(m.get('cost') for m in calls), 'flags': flags})
+    return rows
+
+
+def chunk_table_rows(rows):
+    def text(value):
+        return 'n/a' if value is None else str(value)
+    return [[text(r['chunk']), text(r['recommended_tier']), text(r['kit_applied']), text(r['requested_model']),
+             text(r['kit_observed_model']), ', '.join(r['observed_models']) or 'n/a',
+             ', '.join(r['runner_tiers']) or 'n/a', fmt(r['steps']), fmt(r['input_tokens']),
+             fmt(r['output_tokens']), fmt(r['cost'], 4, '$'), '; '.join(r['flags'])] for r in rows]
+
+
+CHUNK_RIGHT = (7, 8, 9, 10)
+
+
+def chunk_text(rows):
+    if not rows:
+        return ['', 'Delegated chunks', 'none recorded']
+    return ['', 'Delegated chunks', table(CHUNK_HEADERS, chunk_table_rows(rows), right=CHUNK_RIGHT)]
+
+
+def chunk_html(rows):
+    if not rows:
+        return '<h2>Delegated chunks</h2><p>None recorded.</p>'
+    return ('<h2>Delegated chunks</h2><div class="scroll">' +
+            html_table(CHUNK_HEADERS, chunk_table_rows(rows), right=CHUNK_RIGHT) + '</div>'
+            '<p class="note">Kit columns are read from execution.md; runner columns come from messages.json. '
+            'n/a: not known.</p>')
+
+
+TIER_ORDER = ('low-cost', 'standard', 'frontier')
+TIER_HEADERS = ['tier', 'chunks', 'steps', 'input', 'output', 'cost', 'unknown cost rows']
+TIER_RIGHT = (1, 2, 3, 4, 5, 6)
+TIER_NOTE = 'per-tier costs do not add up to the delegate total (compaction or unattributed messages)'
+
+
+def tier_order(name):
+    """Low-cost, standard, frontier first; then combined keys sorted; then the unassigned groups last."""
+    if name in TIER_ORDER:
+        return (0, TIER_ORDER.index(name), name)
+    if name in ('unmapped', 'not parsed'):
+        return (2, 0, name)
+    return (1, 0, name)
+
+
+def cost_groups(rows, key_of):
+    """Sum chunk rows per group. Unknown values stay None; a group with no known cost has cost None, not 0."""
+    groups = {}
+    for row in rows:
+        groups.setdefault(key_of(row), []).append(row)
+    out = []
+    for name in sorted(groups, key=tier_order):
+        items = groups[name]
+        costs = [row.get('cost') for row in items]
+        out.append({'tier': name, 'chunks': len(items),
+                    'steps': sum(row.get('steps') or 0 for row in items),
+                    'input_tokens': known_sum(row.get('input_tokens') for row in items),
+                    'output_tokens': known_sum(row.get('output_tokens') for row in items),
+                    'cost': known_sum(costs), 'cost_unknown_rows': sum(c is None for c in costs)})
+    return out
+
+
+def runner_tier_key(row):
+    tiers = sorted({t for t in row.get('runner_tiers') or [] if isinstance(t, str) and t})
+    return '+'.join(tiers) if tiers else 'unmapped'
+
+
+def cost_by_tier(rows):
+    """Cost split by the tier(s) of the model the runner observed, not the kit's recommendation."""
+    return cost_groups(rows, runner_tier_key)
+
+
+def cost_by_recommended_tier(rows):
+    """Cost split by the kit's recorded tier; a recommendation that could not be parsed is 'not parsed'."""
+    return cost_groups(rows, lambda row: row.get('recommended_tier') or 'not parsed')
+
+
+def tier_cost_rows(groups):
+    return [[g['tier'], fmt(g['chunks']), fmt(g['steps']), fmt(g['input_tokens']), fmt(g['output_tokens']),
+             fmt(g['cost'], 4, '$'), fmt(g['cost_unknown_rows'])] for g in groups]
+
+
+def cost_tier_view(report):
+    rows = report.get('chunk_rows') or []
+    by_tier = cost_by_tier(rows)
+    delegate = (report.get('delegate_usage') or {}).get('observed_cost_usd')
+    tier_total = known_sum(g['cost'] for g in by_tier)
+    mismatch = valid_cost(tier_total) and valid_cost(delegate) and abs(tier_total - delegate) > 1e-9
+    totals = [('delegate cost (delegate sessions)', delegate),
+              ('workflow cost (workflow sessions)', (report.get('workflow_usage') or {}).get('observed_cost_usd')),
+              ('responder cost (responder sessions)', (report.get('responder_usage') or {}).get('observed_cost_usd'))]
+    return by_tier, cost_by_recommended_tier(rows), totals, mismatch
+
+
+def cost_tier_text(report):
+    by_tier, by_recommended, totals, mismatch = cost_tier_view(report)
+    out = ['', 'Cost by tier']
+    if not by_tier:
+        out.append('none recorded')
+    else:
+        out += ['by runner-observed tier', table(TIER_HEADERS, tier_cost_rows(by_tier), right=TIER_RIGHT), '',
+                'by recommended tier', table(TIER_HEADERS, tier_cost_rows(by_recommended), right=TIER_RIGHT)]
+    out += [''] + [f'{label}: {fmt(value, 4, "$")}' for label, value in totals]
+    if mismatch:
+        out.append(TIER_NOTE)
+    return out
+
+
+def cost_tier_html(report):
+    by_tier, by_recommended, totals, mismatch = cost_tier_view(report)
+    parts = ['<h2>Cost by tier</h2>']
+    if not by_tier:
+        parts.append('<p>None recorded.</p>')
+    else:
+        parts.append('<h3>by runner-observed tier</h3><div class="scroll">' +
+                     html_table(TIER_HEADERS, tier_cost_rows(by_tier), right=TIER_RIGHT) + '</div>')
+        parts.append('<h3>by recommended tier</h3><div class="scroll">' +
+                     html_table(TIER_HEADERS, tier_cost_rows(by_recommended), right=TIER_RIGHT) + '</div>')
+    lines = [f'{label}: {fmt(value, 4, "$")}' for label, value in totals]
+    parts.append('<ul>' + ''.join(f'<li>{html.escape(line)}</li>' for line in lines) + '</ul>')
+    if mismatch:
+        parts.append(f'<p class="note">{html.escape(TIER_NOTE)}</p>')
+    return ''.join(parts)
+
+
 def text_report(run, report, flow, phases):
     w = report.get('workflow_usage') or {}
     t = w.get('tokens') or {}
@@ -284,6 +567,9 @@ def text_report(run, report, flow, phases):
     checks = consistency(report, flow, phases)
     out += ['', 'Consistency checks: ' + ('none failed' if not checks else str(len(checks)) + ' finding(s)')]
     out += ['  - ' + c for c in checks]
+    if report.get('routing'):
+        out += chunk_text(report.get('chunk_rows') or [])
+        out += cost_tier_text(report)
     tracking = report.get('status_tracking') or {}
     for feature, info in tracking.items():
         models = info.get('models_by_phase') or {}
@@ -428,6 +714,9 @@ def html_report(run, report, flow, phases):
     checks = consistency(report, flow, phases)
     parts.append('<h2>Consistency checks</h2>' + ('<p>All cross-checks agree.</p>' if not checks else
                  '<ul>' + ''.join(f'<li>{html.escape(c)}</li>' for c in checks) + '</ul>'))
+    if report.get('routing'):
+        parts.append(chunk_html(report.get('chunk_rows') or []))
+        parts.append(cost_tier_html(report))
     labels = [p['phase'] for p in phases]
     parts.append('<h2>Charts</h2>')
     parts.append(bar_chart('Wall time per phase', [(p['phase'], p.get('elapsed_seconds')) for p in phases], '{:.0f}s'))
