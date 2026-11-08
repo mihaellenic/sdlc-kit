@@ -40,7 +40,7 @@ The design names no personas. These are inferred from its goals. **[Proposed]**
 | G4 | Route by complexity, and let risk set the minimum validation. |
 | G5 | Report completion from evidence, not file existence or checked boxes. |
 | G6 | Work with or without specialist delegation and advanced harness tools. |
-| G7 | Recommend a model tier per phase and chunk, as advice only, without changing workflow state, routing, or review level. |
+| G7 | Leave model choice and orchestration to the harness without changing lifecycle gates or automatic tracking. |
 | G8 | Keep the user at the requirements and behavior level: the agent decides technical and architectural choices unless the user asks to decide them. |
 
 ## 5. Non-goals
@@ -108,28 +108,11 @@ The design names no personas. These are inferred from its goals. **[Proposed]**
 | FR-28 | Evidence identifies the command or observation, working context, result, and relevant revision. | G5 |
 | FR-29 | Higher-risk changes require explicit review and validation of the affected risks. Missing evidence blocks verified completion. | G4, G5 |
 
-### 6.6 Model selection
+### 6.6 Harness orchestration
 
-Source: `contracts/model-selection.md`. The approved design doc does not cover this feature; the contract is its authority. The contract names tiers only, and adapters give example model families. Its Execution mode section adds the user's choice between in-line and delegated execution (FR-42 to FR-44).
+Model routing was removed on 2026-11-08 at the user's request. FR-30 through FR-40 and FR-42 through FR-44 are retired, not renumbered. Model recommendations, model-identity gates, tier-based retry limits, and mandatory execution-mode selection are no longer workflow requirements.
 
-| ID | Requirement | Goal |
-| --- | --- | --- |
-| FR-30 | Define three tiers: `frontier` (most capable, most expensive), `standard` (capable, mid-cost), and `low-cost` (cheapest). | G7 |
-| FR-31 | Provide a default task map. Complex planning is `frontier`. Define, assess, and final integration are `standard`. Reviews, verify, and status are `standard`. Micro-task execute chunks are `low-cost`. Any unlisted task is `frontier`. | G7 |
-| FR-32 | Bump define, assess, and final integration to `frontier` when complexity is `complex` or risk is `high` or `unknown`, and for no other values. | G4, G7 |
-| FR-33 | High-risk and unknown-risk work always recommends `frontier`, for every phase and chunk, including reviews. Risk takes precedence over complexity. | G4, G7 |
-| FR-34 | Run a router step, not a skill or agent, that spawns no model. For each task it outputs the tier, a one-line reason, and the signals used with their sources. Define with no recorded risk uses `unknown`. | G7 |
-| FR-35 | Recommend `low-cost` only for an atomic task with a stated interface and a named validation gate. Otherwise step up to `standard`. | G7 |
-| FR-36 | Escalate on repeated gate failure: `low-cost` after 3 failed attempts goes to `standard`, `standard` after 2 goes to `frontier`, and `frontier` after 1 stops and asks the user. A stop is a `blocked` state. | G5, G7 |
-| FR-37 | Record every attempt and escalation in `execution.md`. A retry never passes a gate. Only current evidence from its named check does. Escalation never weakens, skips, or deletes a test or gate. | G5, G7 |
-| FR-38 | Record a `Model tier` field (tier, one-line reason, `applied` or `not applied`) on every canonical artifact and per chunk in `strategy.md` and `execution.md`. Every phase report, including status, states the recommended tier. | G7 |
-| FR-39 | Recommendations are advisory only. A recommendation never switches a model, never authorizes delegation, and never overrides the user's or harness's model setting. Only the user's choice in the execution mode (FR-42) authorizes delegation. When the harness cannot select models, the router still runs and the result is labeled `not applied`. | G6, G7 |
-| FR-40 | The contract makes no claim about cost or speed effects of tiering. | G7 |
-| FR-42 | Execution mode: before the first execute chunk, ask the user once whether to run in-line in this session or delegated to sub-agents on cost-effective models, with a recommendation and a one-line reason. Count the chunks in `strategy.md`, or one step when the strategy skip is recorded. Recommend delegated when there is more than one step, and in-line for one step or none or when every step is on the most capable tier (high or unknown risk). Do not ask again when the choice is recorded or already stated, and a resumed run reuses it. | G6, G7 |
-| FR-43 | The user's choice, not a tier recommendation, authorizes delegating only this feature's implementation chunks. It never authorizes commit, push, install, or a destructive action, and a denied action or tool is never delegated. Delegates run one at a time in strategy order. A delegate's claim is not evidence: the executing agent runs the check and records the evidence, and delegation never weakens, skips, or deletes a test or gate. | G5, G6 |
-| FR-44 | A harness that cannot delegate, or cannot ask, works in-line and says so. A harness that can delegate but cannot choose a model for the delegate runs it on the harness default and records the tier `not applied`. A tier is `applied` only when the delegate ran on a model for that tier. Record the mode, the recommendation, and who decided in an `Execution mode` field of `execution.md`. The question says delegated aims to lower cost and promises no saving (FR-40). | G6, G7 |
-
-Model selection defines no workflow states, routes, or review levels of its own. These stay defined in `lifecycle.md`, `artifacts.md`, and `safety.md`.
+The harness controls models, delegation, retry mechanics, tools, and task tracking under its permissions. Plans remain executable single-agent. Delegation cannot bypass authorization or evidence gates. Complexity/risk estimates, lifecycle routing, approvals, verification, and automatic tracking remain required.
 
 ### 6.7 User interaction
 
@@ -168,7 +151,7 @@ The design defines validation but no product metrics. The criteria below are tes
 3. No skill or contract names a specific language, package manager, deployment target, or named specialist agent.
 4. In scenario review, no run reports `verified` without cited evidence that meets FR-28.
 5. Each adapter states what is documented versus actually run.
-6. The model-selection router, applied to every row of the default task map, bump rule, risk override, and micro-task rule, yields the tier the contract specifies, and `tests/test_model_selection.py` passes. `tests/test_execution_mode.py` covers the execution-mode rules (FR-42 to FR-44).
+6. `tests/test_workflow_simplification.py` checks removal of model routing, a word budget for commands, and retention of complexity/risk routing and automatic tracking. These are structural checks, not proof of harness compliance.
 
 ## 9. Constraints and assumptions
 
@@ -176,10 +159,9 @@ The design defines validation but no product metrics. The criteria below are tes
 - Native harness behavior may change, so mappings need re-checking against official documentation (FR-22).
 - No harness runtime has been run against the kit. Behavior in OpenCode, Claude Code, and Codex is documented expectation, and the scenarios are unrun specifications.
 - Status tracking behavior in OpenCode, Claude Code, and Codex (clock, telemetry, permitted writes) is untested. Helper and distribution tests use isolated fixtures and are not installation or runtime evidence.
-- That Claude Code, OpenCode, and Codex can choose a model for a delegate is user-supplied (2026-10-31) and not checked against their documentation. The adapters label it that way.
 
 ## 10. Open questions
 
-1. **Design doc coverage.** The design doc now matches the `.sdlc/` location but still doesn't describe model selection. Should it gain a section?
+1. **Harness validation.** Which native harnesses should be exercised before release?
 2. **Metrics.** Is verification of behavioral scenarios against real harnesses a release gate or a later milestone?
 3. **Personas.** Confirm the inferred users in section 3.

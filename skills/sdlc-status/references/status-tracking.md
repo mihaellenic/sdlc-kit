@@ -6,6 +6,17 @@
 
 Snapshots and events are caller-supplied facts. The helper checks shape, identity, and consistency of those facts; it does not read artifacts, git state, clocks, or telemetry, and it does not certify canonical evidence, approval, completion, or verification. Canonical artifacts still win under State precedence.
 
+## Automatic phase recording
+
+Define, assess, strategize, execute, and verify automatically maintain the selected feature's record; this is not an opt-in step. Follow the [record contract](../../../contracts/artifacts.md#feature-status-tracking) and [bounded write permission](../../../contracts/lifecycle.md#tracking-write-exception).
+
+1. Select the feature unambiguously and find its directory without mutation. Record run start before phase work; define starts after selecting its directory. Initialize missing tracking prospectively, never reconstructing history.
+2. Read each boundary clock at that moment; never estimate, round, or backfill timestamps. Missing clocks and telemetry stay unknown with reasons. Record snapshots when canonical facts change and at phase end.
+3. Execute records attempt start and end at actual gate-attempt boundaries. A retry is a new attempt; a resume of the same observation reuses IDs. Link evidence in `execution.md` by reference: tracking is not evidence. Baseline and verification checks are not gate attempts.
+4. Record the model and exposed usage per run, or per attempt for execute, using Recording the model below. Record actual model/usage only when the harness exposes it; requested or assumed models are not observations.
+5. Record run end when control permits, including drafts, blocked/failed results, and early exits. A start is not completion; a draft is not `defined`. A hard-interrupted run stays open: never fabricate an end. Only verify records a non-null phase validation outcome.
+6. If the writer is denied, unavailable, or not usable before feature selection, report “tracking unavailable” and continue permitted canonical work. Never claim persistence, bypass denial, install tooling, or use unsafe writes. Tracking never satisfies a gate or upgrades state. Status remains read-only, even when a report file is requested.
+
 ## Command line
 
 Run from any directory; quote paths with spaces. Use `-I -B` so no bytecode or local imports are involved.
@@ -31,7 +42,7 @@ Each boundary `clock.timestamp` is read from the clock at that moment, immediate
 
 Each run records which model did its work, so status and history can answer "which model ran which step". Append one `usage` event (see [usage provenance](../../../contracts/artifacts.md#usage-provenance-and-overlap)) just before the run's `phase_end`; `execute` instead records one attempt-scoped event per attempt (`attempt_id` and `chunk_id` set, `scope_kind` `attempt`), because run and attempt scopes in one run are alternatives, not additive.
 
-- `actual_model_id` is the exact ID the harness exposes to this session (for example the model line in its runtime context), copied verbatim. If none is exposed, record `value` null with a reason. Never use your own belief about what you are, a recommended tier, or a model you merely requested; a delegate's ID comes only from the delegate session's completed messages.
+- `actual_model_id` is the exact ID the harness exposes to this session (for example the model line in its runtime context), copied verbatim. If none is exposed, record `value` null with a reason. Never use your own belief about what you are or a model you merely requested; a delegate's ID comes only from the delegate session's completed messages.
 - Tokens, cost and currency are usually not visible to the session: record each as null with a reason such as "not exposed to the session". Never estimate.
 - `source` names the harness and method (for example `opencode runtime context`), `scope_id` is the run or attempt ID, `overlaps_with` is `[]`, and `disjoint` is `false` unless disjointness was observed.
 
@@ -55,7 +66,7 @@ A failed or denied usage write is reported as tracking unavailable and never blo
 
 ## A denied command is not an unavailable shell
 
-A harness may allow only some commands. When one command is denied, try the helper and the clock command on their own, and rephrase the denied one (for example without a pipe) before concluding the shell is unavailable. Report tracking as unavailable only for a command that was actually attempted and refused; never infer it from a different denied command.
+A harness may allow only some commands. An unrelated command denial does not establish that permitted helper or clock operations are unavailable. Respect the denied action: never rephrase it or switch tools to bypass the denial. Use separately permitted tracking operations only within their own permission scope; otherwise report tracking unavailable.
 
 ## Refusals and safety
 

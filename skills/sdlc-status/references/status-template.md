@@ -8,7 +8,6 @@ This report is read-only and delivered in chat. No file is written unless the us
 
 ## Workflow state
 
-- Model tier: <recommended tier for this phase, one-line reason, applied | not applied; advisory only>
 - Workflow state: <defined | assessed | planned | executing | implemented | verified | blocked>
 - Basis: <the precedence rule applied and the artifact facts it rests on>
 - Verification: <current verified | none | stale: reason | failed | blocked | unverified>
@@ -36,7 +35,7 @@ Artifacts present and missing:
 ## Tracking
 
 - Tracking record: <present | absent | stale | conflicting | limitation: missing, malformed, or unsupported>
-- Models used: <phase or chunk attempt → recorded model per usage event, or `not recorded`; observations, not the advisory Model tier>
+- Models used: <phase or chunk attempt → recorded model per usage event, or `not recorded`>
 - Disagreement with canonical state: <what differs | none>. Read-only here; it never changes the state above.
 
 ## Limitations

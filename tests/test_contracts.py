@@ -411,11 +411,11 @@ class AssessSkill(unittest.TestCase):
         self.assertRegex(lower, r"(not|never)[^.\n]*(simulate|claim)")
 
     def test_roles_are_capability_based_and_optional(self):
-        text = self._skill()
+        text = self._skill() + section(read("lifecycle"), "Harness boundary")
         lower = text.lower()
         self.assertIn("optional", lower)
         self.assertIn("single-agent", lower)
-        self.assertIn("capabilit", lower)
+        self.assertIn("harness", lower)
         self.assertNotRegex(
             lower, r"system-architect|frontend-engineer|backend-engineer|specialist agent"
         )
@@ -484,10 +484,10 @@ class StrategizeSkill(unittest.TestCase):
         self.assertRegex(text, r"(?m)^## Requirement coverage\s*$")
 
     def test_single_agent_plan_without_delegation(self):
-        lower = self._skill().lower()
-        for phrase in ("single-agent", "order", "optional", "capabilit"):
+        lower = self._skill().lower() + section(read("lifecycle"), "Harness boundary").lower()
+        for phrase in ("single-agent", "order", "optional", "harness"):
             self.assertIn(phrase, lower)
-        self.assertRegex(lower, r"(not|never|no)[^.\n]*(require|need|depend)[^.\n]*(delegat|parallel)")
+        self.assertRegex(lower, r"delegation[^.\n]*not required")
         self.assertNotRegex(
             lower, r"system-architect|frontend-engineer|backend-engineer|specialist agent"
         )
@@ -497,12 +497,12 @@ class StrategizeSkill(unittest.TestCase):
         for phrase in ("requirement id", "depend", "acceptance evidence",
                        "gate", "scope", "check"):
             self.assertIn(phrase, lower)
-        self.assertIn("verification.md", lower)
+        self.assertIn("execution.md", lower)
 
     def test_non_destructive_recovery(self):
         lower = self._skill().lower()
         self.assertIn("recovery", lower)
-        self.assertRegex(lower, r"(never|do not|not)[^.\n]*(destructive|reset|revert|discard)")
+        self.assertRegex(lower, r"authorization for destructive recovery")
         self.assertIn("lifecycle.md", lower)
         self.assertIn("safety.md", lower)
 
@@ -568,15 +568,15 @@ class ExecuteSkill(unittest.TestCase):
     def test_supported_input_paths(self):
         lower = self._skill().lower()
         for phrase in ("definition.md", "assessment.md", "strategy.md",
-                       "definition-only", "recorded skip", "missing prerequisite"):
+                       "definition-only", "skips are recorded", "missing prerequisite"):
             self.assertIn(phrase, lower)
         self.assertIn("lifecycle.md#definition-only-execution", lower)
         self.assertRegex(lower, r"(never|not|do not)[^.\n]*infer[^.\n]*skip")
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(create|invent)[^.\n]*(feature|assessment|strategy)")
+        self.assertRegex(lower, r"never[^.\n]*invent planning artifacts")
 
     def test_definition_intent_retained_on_every_path(self):
         lower = self._skill().lower()
-        self.assertRegex(lower, r"every path[^.\n]*definition|definition[^.\n]*every path")
+        self.assertIn("`definition.md` as the source of intent on every path", lower)
         self.assertIn("current approved", lower)
         self.assertIn("intent", lower)
         self.assertRegex(lower, r"(draft|stale)[^.\n]*(definition|artifact)|(definition|artifact)[^.\n]*(draft|stale)")
@@ -593,8 +593,8 @@ class ExecuteSkill(unittest.TestCase):
         lower = self._skill().lower()
         for phrase in ("baseline", "cause", "changed", "diagnos"):
             self.assertIn(phrase, lower)
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(same|existing)[^.\n]*(test )?(id|name)")
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(count|treat)[^.\n]*baseline[^.\n]*(pass|evidence)")
+        self.assertRegex(lower, r"same test name[^.\n]*does not[^.\n]*same failure")
+        self.assertIn("baseline failure is never passing evidence", lower)
 
     def test_unavailable_commands_and_gate_integrity(self):
         lower = self._skill().lower()
@@ -607,8 +607,10 @@ class ExecuteSkill(unittest.TestCase):
 
     def test_authorization_boundaries(self):
         lower = self._skill().lower()
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*commit")
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(roll back|rollback|reset|revert)")
+        safety = section(read("safety"), "Authorization").lower()
+        self.assertIn("without explicit authorization", safety)
+        for action in ("commit", "install", "publish", "reset"):
+            self.assertIn(action, safety)
         self.assertIn("authoriz", lower)
         self.assertIn("safety.md", lower)
         self.assertRegex(lower, r"(never|not|do not)[^.\n]*(scope expansion|expand)")
@@ -681,7 +683,7 @@ class VerifySkill(unittest.TestCase):
         for phrase in ("definition.md", "execution.md", "verification.md"):
             self.assertIn(phrase, lower)
         self.assertRegex(lower, r"(do not|never|not)[^.\n]*(require|demand)[^.\n]*(spec\.md|tasks\.md|legacy)")
-        self.assertRegex(lower, r"(missing|absent)[^.\n]*(definition|execution)[^.\n]*(stop|ask|prerequisite)|(stop|ask)[^.\n]*(definition|execution)")
+        self.assertIn("stop for missing", lower)
 
     def test_requirement_to_current_evidence_mapping(self):
         lower = self._skill().lower()
@@ -696,13 +698,13 @@ class VerifySkill(unittest.TestCase):
         for outcome in OUTCOMES:
             self.assertIn(f"`{outcome}`", lower)
         self.assertRegex(lower, r"(failed|blocked|unverified)[^.\n]*(never|cannot|not)[^.\n]*(verified|greenlight|complete)")
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(verified|complete)[^.\n]*(required check|missing|unavailable)|(required check|missing|unavailable)[^.\n]*(never|not)[^.\n]*(verified|complete)")
+        self.assertIn("unavailable checks stay `unverified` or `blocked`", lower)
 
     def test_no_inference_from_checkboxes_or_files(self):
         lower = self._skill().lower()
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(infer|prove|treat)[^.\n]*(checkbox|checked|box)")
+        self.assertRegex(lower, r"checkboxes[^.\n]*do not prove")
         self.assertIn("tdd", lower)
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(infer|claim|assert)[^.\n]*(tdd|test-first|chronology)")
+        self.assertRegex(lower, r"do not prove[^.\n]*tdd chronology")
         self.assertRegex(lower, r"(file exist|existing file|file existence|files? )[^.\n]*(not|never)|(never|not)[^.\n]*file")
 
     def test_risk_specific_review_gate(self):
@@ -723,14 +725,16 @@ class VerifySkill(unittest.TestCase):
         lower = self._skill().lower()
         self.assertIn("limit", lower)
         self.assertRegex(lower, r"scope[^.\n]*(select|choose|chosen|deliberate)|(select|choose|chosen|deliberate)[^.\n]*scope")
-        self.assertRegex(lower, r"(no|never|not|do not)[^.\n]*(silent|silently|unstated)[^.\n]*(narrow|scope|subset)|(narrow|subset)[^.\n]*(state|record|report)")
+        self.assertRegex(lower, r"record any narrowed scope and reason")
 
     def test_write_boundaries_and_authorization(self):
         lower = self._skill().lower()
         self.assertRegex(lower, r"writes only `?verification\.md")
         self.assertRegex(lower, r"(never|not|do not)[^.\n]*(edit|change|modify)[^.\n]*source")
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*(weaken|skip|loosen|delete)")
-        self.assertRegex(lower, r"(never|not|do not)[^.\n]*commit")
+        self.assertIn("weakening tests", lower)
+        self.assertIn("do not weaken a test", section(read("safety"), "Test changes").lower())
+        self.assertIn("commit", section(read("safety"), "Authorization").lower())
+        self.assertIn("safety.md", lower)
         self.assertIn("authoriz", lower)
 
     def test_no_named_agents_or_runners(self):
@@ -827,17 +831,18 @@ class StatusSkill(unittest.TestCase):
     def test_state_precedence_and_implemented_rule(self):
         lower = self._skill().lower()
         self.assertIn("lifecycle.md#state-precedence", lower)
-        self.assertRegex(lower, r"blocker[^.\n]*(outrank|precede|over)[^.\n]*progress")
+        self.assertRegex(lower, r"active blockers win")
         self.assertRegex(lower, r"execution[^.\n]*(outrank|precede|over)[^.\n]*(skip|absent)")
         self.assertRegex(lower, r"`implemented`[^.\n]*(without|no|lacks?|until)[^.\n]*(current )?verif|(without|no)[^.\n]*current[^.\n]*verif[^.\n]*`implemented`")
         for state in STATES:
-            self.assertIn(f"`{state}`", lower)
+            self.assertIn(f"`{state}`", section(read("lifecycle"), "Workflow states"))
 
     def test_verified_requires_current_passing_and_review_evidence(self):
         lower = self._skill().lower()
         self.assertRegex(lower, r"`verified`[^.\n]*(only|requires)[^.\n]*current")
-        self.assertRegex(lower, r"(failed|blocked|unverified)[^.\n]*(never|not|does not)[^.\n]*(satisf|support|count|verified)")
-        self.assertIn("review record", lower)
+        self.assertRegex(section(read("lifecycle"), "State precedence"),
+                         r"`failed`, `blocked`, or `unverified`[^.]*never supports")
+        self.assertIn("risk review", lower)
         self.assertRegex(lower, r"(stale|predates|changed)[^.\n]*(not current|implemented|re-?evaluat|stale)")
 
     def test_never_upgrades_or_invents_evidence(self):

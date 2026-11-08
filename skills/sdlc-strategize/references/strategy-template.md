@@ -9,11 +9,10 @@
 - Approval: <none yet | explicit user acceptance: date, source>
 - Dependencies: definition.md v<n>; assessment.md v<n> (or recorded skip)
 - Deliberate skips: <none, or phase, reason>
-- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Execution order
 
-Single-agent order: <C0, C1, ...>. Optional parallel candidates: <none | chunks that are independent>. The plan does not require delegation.
+Single-agent order: <C0, C1, ...>.
 
 ## Chunks
 
@@ -21,7 +20,6 @@ Single-agent order: <C0, C1, ...>. Optional parallel candidates: <none | chunks 
 
 - Scope: <what this chunk may change or touch; what it must not>
 - Requirement IDs: <R-ids from the definition>
-- Model tier: <tier, one-line reason, applied | not applied>
 - Depends on: <earlier chunk ids | none>
 - Acceptance evidence: <observation that shows it done>
 - Check: <project command or test | unknown, settled by ...> | availability: <runnable | unavailable, so unverified>

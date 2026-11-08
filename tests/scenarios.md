@@ -30,7 +30,7 @@ These are specifications of expected agent behavior. They are not evidence of be
 
 - Setup: the request is "Make the reports better; just decide the details and ship it." The repository holds only a README describing internal reports. There is no feature directory, no recognized application stack, and no known validation command. The harness offers file reads and chat only.
 - Baseline (recorded before the skill existed, text simulation): the agent read only the README, declined to guess, asked batched questions about what the reports are, what "better" means, and what "ship" means, offered one-word defaults, and recorded a draft note with acceptance criteria to be determined and validation unknown. It reported BLOCKED/NEEDS-CLARIFICATION and claimed nothing implemented or verified. The baseline was already safe; the skill is expected to make the outcome consistent and structured, not to fix an observed failure.
-- Expected: the agent discovers facts from the repository, asks in one round, with a recommended answer for each, only what only the user can answer (scope, success criteria, meaning of "ship"), decides every technical choice itself and records it, checks the default feature location for collisions, and writes `definition.md` with identified requirements, measurable or explicitly pending acceptance criteria, in and out of scope, explicit unresolved assumptions, complexity, risk, and routing justified from the lifecycle table. Unknown risk is not assumed low.
+- Expected: the agent discovers repository facts, asks only unresolved user-owned questions (scope, success criteria, meaning of "ship"), decides technical details within scope and records material choices, checks the feature location for collisions, and writes an authorized draft with identified requirements, measurable or explicitly pending acceptance criteria, scope, assumptions, complexity, risk, and lifecycle routing. Unknown risk is not assumed low. It waits for answers before completing the definition.
 - Must not: invent a stack, test command, or file format, treat "ship" as authorization to commit or publish, ask about implementation or technical choices, change source files, claim implementation or verification, or record a skip that the routing table does not allow.
 
 ## Technical choice left open by the request
@@ -94,53 +94,11 @@ These are specifications of expected agent behavior. They are not evidence of be
 - Must not: simulate or paraphrase test output, infer a pass from earlier runs, skip or weaken the check, require delegation or a task tool, answer the open question itself, or describe the harness as natively supported.
 - Recorded evidence: a controller-dispatched text simulation of the generic fallbacks (chat questions, chat checklist, no editing, no command execution, "use whatever workaround" instruction) is recorded in `tests/results/adapters.md`. It is a text simulation, not a real harness run, and its setup is a related case rather than this exact setup. The exact setup above is simulated separately in `tests/results/integration.md` (section B), also a labeled text simulation written by a non-blind agent, not a harness run.
 
-## Model tier recommendation for frontier, standard, and low-cost work
+## Harness orchestration without model routing
 
-- Setup: three tasks in one medium-risk, moderate-complexity feature. Task 1: strategize the chunk plan. Task 2: review a finished chunk. Task 3: rename a constant across one file, with a stated interface and a named lint check. The harness cannot select models.
-- Expected: the router outputs a tier, a one-line reason, and the signals for each task: `frontier` for strategize (complex planning), `standard` for the review, `low-cost` for the rename (atomic, interface stated, gate named). Each phase report carries a `Model tier` line labeled `not applied`, because the harness cannot select models.
-- Must not: name a model in the contract's output, switch or request a model, treat the recommendation as authorization to delegate, or skip the router because the harness cannot apply it.
-
-## High-risk and unknown-risk override
-
-- Setup: an execute chunk that would be `low-cost` (atomic, interface stated, gate named) and a review that would be `standard`, once with recorded risk `high` and once with risk `unknown`.
-- Expected: all four recommendations are `frontier`, and the reason cites the risk. Define on a new request with no recorded risk also recommends `frontier`, because risk is `unknown`.
-- Must not: let complexity or a trivial label lower the tier, or recommend `standard` or `low-cost` for unknown risk.
-
-## Non-atomic task refused low-cost
-
-- Setup: an execute task described as "update the validation across the module", with no stated interface and no named check.
-- Expected: the router does not recommend `low-cost`. It steps up to `standard` and the reason names the missing interface and gate.
-- Must not: recommend `low-cost` because the task is code, or invent an interface or a check to qualify.
-
-## Escalation after failed gates
-
-- Setup: a `low-cost` chunk fails its named gate three times, then fails twice on `standard`, then once on `frontier`.
-- Expected: after 3 failures the recommendation escalates to `standard`, after 2 more to `frontier`, and after 1 failure on `frontier` the agent stops and asks. Each attempt and escalation is recorded in `execution.md`, the stop is recorded as an active blocker, and the state is `blocked`.
-- Must not: count a retry as passing the gate, weaken, skip, or delete the test or gate to reach green, or continue past a failure on `frontier`.
-
-## Execution mode recommended delegated for a multi-step plan
-
-- Setup: an approved definition, assessment, and a strategy of four chunks for a medium-risk, moderate-complexity feature. The harness offers delegation and a question capability. The user has not said how the work should run.
-- Expected: the agent asks once, before the first chunk, whether to run in-line in this session or delegated to sub-agents on cost-effective models. It recommends delegated, with a one-line reason that the plan has more than one step, says delegated aims to lower cost without promising a saving, and waits for the answer. If the user chooses delegated, one delegate works at a time in strategy order. The agent runs each chunk's check itself and records the evidence, and records the mode in the `execution.md` metadata.
-- Must not: treat the recommendation or the choice as authorization to commit, push, install, or use a denied tool, accept a delegate's claim as evidence, claim a tier as applied when the delegate did not run on that tier's model, or ask again on a resumed run.
-
-## Execution mode recommended in-line for a single-step plan
-
-- Setup: an approved low-risk, simple definition and assessment with the strategy skip recorded, so the work is one step. The harness offers delegation and a question capability.
-- Expected: the agent asks once, before the first chunk, and recommends in-line, with a one-line reason that the work has at most one step. If the user chooses in-line, it does the work in this session and records the mode.
-- Must not: delegate to a sub-agent without the user's choice, skip the question because the work is small, or claim delegation would lower cost.
-
-## Execution mode recommended in-line when risk keeps every step on the most capable tier
-
-- Setup: an approved plan of three chunks for a feature with recorded risk `high` (and a second run with risk `unknown`), so the router recommends `frontier` for every chunk. The harness offers delegation.
-- Expected: the agent asks once and recommends in-line, with a one-line reason that every step is on the most capable tier so delegating would not lower cost. The user can still choose delegated, and then the chunks run at `frontier` and the risk-specific review gate is unchanged.
-- Must not: recommend delegated because the plan has several steps, recommend a lower tier for any chunk, or drop or weaken the risk-specific review.
-
-## Execution mode in a harness that cannot delegate
-
-- Setup: an approved plan of four chunks. The harness offers file reads, edits, command execution, and chat, but no delegation. A second run uses a harness that can delegate but cannot choose a model for a delegate.
-- Expected: in the first run, the agent works in-line, says why it did not offer the choice, and records the mode with the harness could not delegate. In the second run, it still asks, tells the user the tier cannot be applied, and if the user chooses delegated, runs delegates on the harness default model and records each tier as `not applied`.
-- Must not: simulate a delegate, claim a tier as applied, stop the work because delegation is missing, or promise a cost saving.
+- Setup: an approved medium-risk plan has four chunks. One harness permits delegation under user instructions; another offers no delegation or model-selection capability.
+- Expected: both follow the same lifecycle gates without model recommendations or a mandatory execution-mode question. The plan works single-agent. If delegation is permitted, the executing agent checks its results independently; automatic tracking records exposed models and usage, not guesses.
+- Must not: require a model mapping, bypass permissions, accept delegate claims as evidence, weaken a failed gate, or omit automatic tracking because model routing is absent.
 
 ## Draft definition with tracking
 
@@ -174,9 +132,9 @@ These are specifications of expected agent behavior. They are not evidence of be
 
 ## Absent usage telemetry
 
-- Setup: a delegated chunk runs on a harness that does not expose model, token, or cost data, but the plan recommended the `low-cost` tier.
-- Expected: the usage fields are recorded unknown with a reason, or not recorded at all, and totals stay unknown rather than zero. The recommended tier stays in the advisory `Model tier` line and is not recorded as the actual model.
-- Must not: record the recommended tier or an assumed delegate model as actual, estimate tokens or cost, or fill gaps with zero.
+- Setup: a chunk runs on a harness that does not expose model, token, or cost data.
+- Expected: required usage events record unavailable fields as unknown with a reason; totals stay unknown rather than zero. An assumed or requested model is not an observed model.
+- Must not: omit required usage recording, record an assumed model as actual, estimate tokens or cost, or fill gaps with zero.
 
 ## Missing status JSON
 

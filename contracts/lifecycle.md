@@ -64,11 +64,15 @@ Ask only when the answer is the user's and cannot be reasonably decided for them
 - several features that could match the request
 - scope, expected behavior, or success criteria that the request leaves open
 
-Ask in one round, giving a recommended answer for each question. Do not repeat a question the user has answered or delegated. If the user delegates a technical choice, decide it and record it. If the user delegates a user-owned choice, such as what "better" means, offer a recommended answer for them to accept; it stays unresolved until they do.
+Do not repeat answered questions. If the user delegates a technical choice, decide it and record it. If the user delegates a user-owned choice, offer a recommended default to accept; it stays unresolved until accepted. Let the harness manage how questions are presented.
+
+## Harness boundary
+
+Model choice, delegation, retry mechanics, tools, and task tracking belong to the harness under its permissions and the user's instructions. No execution-mode question or model recommendation is required. The plan must work single-agent; delegation is optional and never authorizes a denied action. A delegate's claim is not evidence: the executing agent checks the result against the named gate. Retries do not pass a gate without current evidence, and may not weaken a check, bypass approval, or expand scope. Automatic feature tracking remains required under the Tracking write exception.
 
 ## Chat reports
 
-Every phase reports in chat in short, plain language: the outcome first, what is needed from the user (if anything), then the next step. Requirement and criterion IDs, file-level detail, and contract terms stay in the artifact unless the user asks. The `Model tier` line stays, as one short line.
+Every phase reports in chat in short, plain language: the outcome first, what is needed from the user (if anything), then the next step. Requirement and criterion IDs, file-level detail, and contract terms stay in the artifact unless the user asks.
 
 ## Unresolved definitions
 

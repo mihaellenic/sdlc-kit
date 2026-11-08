@@ -4,6 +4,7 @@ Each test runs the script against a temporary HOME, so no real harness
 configuration is read or written.
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -46,7 +47,8 @@ class UpdateInstalled(unittest.TestCase):
         out = self.run_script("opencode")
         root = self.xdg / "opencode" / "skills" / "sdlc-kit"
         self.assertTrue((root / "skills/sdlc-define/SKILL.md").is_file())
-        self.assertTrue((root / "contracts/model-selection.md").is_file())
+        self.assertTrue((root / "contracts/lifecycle.md").is_file())
+        self.assertFalse((root / "contracts/model-selection.md").exists())
         self.assertTrue((root / "scripts/validate_kit.py").is_file())
         return root, out
 
@@ -98,6 +100,26 @@ class UpdateInstalled(unittest.TestCase):
         out = self.run_script("opencode")
         self.assertIn("1 removed", out)
         self.assertFalse(stale.exists())
+
+    def test_refresh_removes_legacy_model_contract_and_preserves_tracking(self):
+        root, _ = self.install()
+        helper = root / "skills/sdlc-status/references/status_tracking.py"
+        original_helper = helper.read_bytes()
+        legacy = root / "contracts/model-selection.md"
+        legacy.write_text("# Historical model routing\n", encoding="utf-8")
+        manifest_path = root / "INSTALLATION.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["files_sha256"]["contracts/model-selection.md"] = hashlib.sha256(
+            legacy.read_bytes()).hexdigest()
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+        out = self.run_script("opencode")
+
+        self.assertIn("1 removed", out)
+        self.assertFalse(legacy.exists())
+        self.assertEqual(helper.read_bytes(), original_helper)
+        procedure = root / "skills/sdlc-status/references/status-tracking.md"
+        self.assertIn("## Automatic phase recording", procedure.read_text(encoding="utf-8"))
 
     def test_existing_kit_without_manifest_is_adopted(self):
         root = self.home / ".claude"

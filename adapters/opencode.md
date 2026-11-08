@@ -17,7 +17,7 @@ Tool names below are those the V2 tools page lists; availability depends on the 
 | Command execution | `shell`, under the `shell` permission; honor denials and approval prompts. | Mark affected checks `unverified` or `blocked` with the limitation; no fallback produces evidence. |
 | Questions | `question` tool, where the client supports the interactive form; dismissal cancels the question. | Ask in chat, stop, and wait for the answer. |
 | Task tracking | The V2 tools page lists no task-list tool. | Artifact checklist in the phase artifact. |
-| Delegation | `subagent` tool (permission `subagent`; default nesting depth one) when a subagent is configured and authorized. Optional, never required; used for delegated execution only when the user chooses it (Execution mode in Model selection). | Single-agent sequential work. |
+| Delegation | `subagent` tool (permission `subagent`; default nesting depth one) when configured and permitted by the harness and user instructions. Optional, never required. | Single-agent sequential work. |
 | Evidence collection | Real outputs of `shell` runs and real `read` observations, recorded in the form [artifacts](../contracts/artifacts.md) defines. | Observations labeled as reading; unrun checks stay `unverified` or `blocked`. |
 
 ## Fallback rules
@@ -47,36 +47,12 @@ There is no installer and this adapter changes nothing by itself. All steps are 
 
 Path base: the docs say paths inside a skill are relative to the directory containing `SKILL.md`, and that OpenCode provides the skill's base directory when loading. They do not say whether a symlinked skill directory resolves against the link or the target, and they say nothing about wrappers. Do not assume a symlink fixes the base path. If a reference fails to resolve, stop using that link and use the manual-load fallback with the actual absolute bundle root, only if the skill is not denied (see Permission boundaries).
 
-## Model selection
-
-The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
-
-- The recommendation is advisory. It never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation.
-- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. For sessions that offer a per-delegate model override, use the procedure below; a recommendation alone never selects it.
-- Execution mode: the user's choice between in-line and delegated execution is defined in [model-selection](../contracts/model-selection.md#execution-mode). Delegated execution uses this adapter's delegation capability. OpenCode can choose a model for a delegate: user-supplied, not checked against its documentation, supplied 2026-10-31. If that does not hold in your session, delegation runs on the harness default model only after the user approves that fallback, and the tier is recorded `not applied`.
-- The families below are examples that may go stale. They are not requirements, and the contract names none of them.
-
-- Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
-- GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
-- Both lists are examples; map the three tiers to the families your configuration offers.
-
-### Applying a tier to a delegate
-
-The [delegated selection](../contracts/model-selection.md#delegated-selection) contract is authoritative. This section only maps its steps onto this harness and changes none of them.
-
-1. After the user chooses delegated execution, resolve each recommended tier to an exact available model ID using model discovery, before asking for mode and model authorization. Respect the active tool schema: in the tested session, an override is allowed only when the user explicitly requests that model. Generic delegation approval alone is insufficient. Reuse a valid approved mapping, ask only for the missing authorization on a resumed run or a change, and record the mapping once. Do not bypass a restriction through another API.
-2. Pass the approved exact ID in the subagent tool's `model` argument on every attempt; this is the native model override. A tier in the prompt or an omitted argument selects nothing. If explicit selection is unavailable or unauthorized, stop for an approved fallback: disclose the default-model fallback to the user, continue only after approval, and record `not applied` until then; never silently substitute a model.
-3. Retain the delegate session ID. Where available, read the completed assistant messages with `opencode api get /api/session/<sessionID>/message`, following pagination, and compare each one's model `providerID` and `id` with the requested ID. Check completion and errors separately, and check the chunk's own gate separately from this identity check. A model's identity claim or session default alone is not runtime evidence.
-4. Record tier, requested model, observed model, session ID, and selection evidence apart from the chunk gate. Mark selection `applied` only when explicit dispatch and matching runtime evidence establish it. Missing evidence or a mismatch stays `not applied`, with the reason; the attempt stops for an approved fallback before the next attempt. Escalation to the next tier uses that tier's approved mapping or stops for authorization.
-
-A small OpenCode 2.2.5 probe on 2026-11-01 observed a default delegate use `openai/gpt-6.1-sol` despite a low-cost recommendation; explicit overrides successfully used `openai/gpt-6-luna` and `openai/gpt-6.1-sol`. This is dispatch evidence, not a full SDLC execution test, a frontier-tier test, or a guarantee for other configurations. The three probes used a fixed one-line reply and no delegate tools; inherited context still costs tokens, and the tool offers no hard token cap. The original user-supplied capability note above is historical, not the sole evidence for these two tested IDs.
-
 ## Status tracking
 
 Optional capabilities for the per-feature `status.json` record. The record, its permission, and the helper are defined only in [artifacts](../contracts/artifacts.md#feature-status-tracking), [lifecycle](../contracts/lifecycle.md#tracking-write-exception), and the [tracking helper guide](../skills/sdlc-status/references/status-tracking.md); this adapter restates none of them and changes none.
 
 - Clock: a trustworthy UTC clock source for timestamps and elapsed time. The V2 tools page lists no clock tool; a `shell` command may supply one if permitted. Without a clock, timestamps and elapsed time stay unknown.
-- Telemetry: the Model selection probe above read model `providerID` and `id` from completed assistant messages of a delegate session through the server API. Token counts and cost were not examined there, so nothing is assumed about them. Record only what is actually exposed. A recommended tier is never an observed model; the two are recorded apart.
+- Telemetry: a scoped probe on 2026-11-01 read model `providerID` and `id` from completed assistant messages of a delegate session through the server API. Token counts and cost were not examined. Record only exposed observations, never a requested or assumed model.
 - Safe persistence: the bundled standard-library helper writes `status.json` by atomic rename of a temporary sibling (best effort, no crash-durability guarantee). It needs `python3`, `shell` under its permission (including any approval prompt), and a permitted write to the selected feature directory under the `edit` permission rules.
 - When any of these is unavailable, say "tracking unavailable" and continue the phase. Record unknown values with their reasons. Never invent, estimate, or look up timestamps, durations, models, tokens, or cost. Never install anything, and never bypass a denied write (see Permission boundaries). Canonical artifacts and gates are unaffected.
 - No native tracking support or telemetry is claimed. Runtime behavior is untested here; treat every item as unconfirmed until a user checks it in their own session.

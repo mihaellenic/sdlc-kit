@@ -152,7 +152,6 @@ Each artifact begins with metadata containing:
 - dependencies (the artifacts and versions this artifact was derived from)
 - deliberate skips (phases skipped on purpose, each with its reason)
 - approval (definition and strategy only; see Approval)
-- model tier (the recommended tier, a one-line reason, and whether it was applied or not applied; see [model-selection.md](model-selection.md))
 
 ## Artifact status
 

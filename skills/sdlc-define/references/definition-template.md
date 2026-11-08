@@ -9,11 +9,10 @@
 - Dependencies: none
 - Approval: <none yet | explicit user acceptance: date, source>
 - Deliberate skips: <none, or phase, justifying risk and complexity, date>
-- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Summary for you
 
-<three to six plain-language lines: what changes for the user, what they will see, what stays the same, what they still need to decide>
+<brief summary of the behavior change and any user decision needed>
 
 ## Request
 
@@ -25,7 +24,7 @@
 
 ## Decisions made for you
 
-- <technical or architectural choice> | why: <one line> | overrule by: <what the user says to change it>
+- <material technical or architectural choice> | why: <one line>
 
 ## Requirements
 

@@ -15,7 +15,7 @@ Lifecycle behavior is defined only by the authoritative shared contracts: [lifec
 | Command execution | Whatever capability runs commands in the user's environment, under its permissions. | Record every check that needs a command as `unverified` or `blocked` with the limitation. There is no fallback that produces evidence. |
 | Questions | An interactive question capability if offered. | Ask in chat, stop, and wait for the answer; never assume one. |
 | Task tracking | A task-list capability if offered. | A checklist inside the phase artifact, updated as work proceeds. |
-| Delegation | Optional. Use a delegation capability only when offered and authorized; used for delegated execution only when the user chooses it (Execution mode in Model selection). | Single-agent sequential work; the lifecycle never requires delegation. |
+| Delegation | Optional, under the harness's permissions and user instructions. No model selection or execution-mode prompt is required by the kit. | Single-agent sequential work; the lifecycle never requires delegation. |
 | Evidence collection | Evidence records from real runs and real observations, in the form [artifacts](../contracts/artifacts.md) defines. | Observations from reading, labeled as reading; checks that could not run stay `unverified` or `blocked`. |
 
 ## Fallback rules
@@ -40,25 +40,12 @@ There is no installer. Place the complete bundle (`skills/`, `contracts/`, `adap
 3. Run `python3 <bundle-root>/scripts/validate_kit.py <bundle-root>` if the script is available, or compare the directory listing with the README.
 4. Give the harness the absolute bundle root and ask it to read skills from there. Symlinks and wrappers are not assumed to change the base path that relative references resolve against; use physical absolute paths.
 
-## Model selection
-
-The tier recommendation is defined only in [model-selection](../contracts/model-selection.md); this adapter adds example model families and never changes the contract.
-
-- The recommendation is advisory. It never switches a model, never authorizes delegation, and never overrides the user's or the harness's model setting. Only the user's choice in Execution mode authorizes delegation.
-- The router runs even when this harness cannot select models. The tier is still reported, labeled `not applied`. Whether and how a generic harness lets a skill choose a model is not documented here.
-- Execution mode: the user's choice between in-line and delegated execution is defined in [model-selection](../contracts/model-selection.md#execution-mode). Delegated execution uses this adapter's delegation capability. A generic harness may or may not let you choose a model for a delegate; nothing is assumed about it. Where it does not, delegation runs on the harness default model and the tier is recorded `not applied`.
-- The families below are examples that may go stale. They are not requirements, and the contract names none of them.
-
-- Anthropic families (examples): opus is `frontier`, sonnet is `standard`, haiku is `low-cost`. Family names as known on 2026-10-31; not re-checked against model documentation in this change.
-- GPT-side families (examples): astra is `frontier`, sol is `standard`, luna is `low-cost`. User-supplied, not checked; supplied 2026-10-31. No date-checked claim is made for them.
-- A generic harness may offer other families; map the three tiers to what it offers.
-
 ## Status tracking
 
 Optional capabilities for the per-feature `status.json` record. The record, its permission, and the helper are defined only in [artifacts](../contracts/artifacts.md#feature-status-tracking), [lifecycle](../contracts/lifecycle.md#tracking-write-exception), and the [tracking helper guide](../skills/sdlc-status/references/status-tracking.md); this adapter restates none of them and changes none.
 
 - Clock: a trustworthy UTC clock source for timestamps and elapsed time. None is assumed; without one, timestamps and elapsed time stay unknown.
-- Telemetry: whether the harness exposes the actual model ID, token counts, or cost for a session or delegate is not assumed. Record only what is actually exposed. A recommended tier is never an observed model; the two are recorded apart.
+- Telemetry: whether the harness exposes the actual model ID, token counts, or cost for a session or delegate is not assumed. Record only exposed observations, never a requested or assumed model.
 - Safe persistence: the bundled standard-library helper writes `status.json` by atomic rename of a temporary sibling (best effort, no crash-durability guarantee). It needs `python3`, the command execution capability, and a permitted write to the selected feature directory.
 - When any of these is unavailable, say "tracking unavailable" and continue the phase. Record unknown values with their reasons. Never invent, estimate, or look up timestamps, durations, models, tokens, or cost. Never install anything, and never bypass a denied write (see Permission boundaries). Canonical artifacts and gates are unaffected.
 - No native tracking support or telemetry is claimed. Runtime behavior is untested here; treat every item as unconfirmed until a user checks it in their own session.

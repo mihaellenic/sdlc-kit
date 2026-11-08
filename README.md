@@ -5,14 +5,14 @@ A harness-neutral set of six lifecycle skills (define, assess, strategize, execu
 ## Layout
 
 - `skills/sdlc-*/SKILL.md`: the six skills, each with its own `references/` templates.
-- `contracts/`: the authoritative policy. [lifecycle](contracts/lifecycle.md), [artifacts](contracts/artifacts.md), [safety](contracts/safety.md), [model-selection](contracts/model-selection.md).
+- `contracts/`: the authoritative policy. [lifecycle](contracts/lifecycle.md), [artifacts](contracts/artifacts.md), [safety](contracts/safety.md).
 - `adapters/`: capability mappings and manual setup. [generic](adapters/generic.md), [opencode](adapters/opencode.md), [claude-code](adapters/claude-code.md), [codex](adapters/codex.md).
 - `scripts/validate_kit.py`: read-only structural validator.
 - `scripts/update_installed.py`: refreshes an existing manual install for OpenCode, Claude Code, or Codex.
 
 Adapters map harness capabilities (discovery, reading, editing, search, command execution, questions, task tracking, delegation, evidence) and define fallbacks. They never change lifecycle policy. Local governing instructions and the harness's actual permissions still apply.
 
-Before implementation starts, execute asks once whether to run in-line in this session or with sub-agents on cost-effective models, and recommends one by the size of the plan. Delegation is optional and never required; a harness without it works in-line.
+The kit owns requirements, complexity/risk estimates, lifecycle routing, approvals, and evidence gates. The harness owns model choice, delegation, retry mechanics, tools, and task tracking under its permissions. Delegation is never required. Automatic feature tracking remains part of every mutating phase.
 
 ## Local workflow storage
 

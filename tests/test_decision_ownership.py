@@ -49,11 +49,11 @@ class LifecycleDecisionOwnership(unittest.TestCase):
         for word in MANDATORY_ASKS:
             self.assertIn(word, body)
 
-    def test_questions_come_in_one_round_with_recommended_answers(self):
+    def test_harness_controls_question_presentation_without_repeating_answers(self):
         body = self.body()
-        self.assertIn("one round", body)
-        self.assertIn("recommended", body)
+        self.assertIn("harness manage how questions are presented", body)
         self.assertRegex(body, r"(never|not|do not)[^.]*(repeat|re-ask)")
+        self.assertNotIn("one round", body)
         self.assertNotRegex(body, r"at most \d+ questions|maximum of \d+ questions")
 
 
@@ -71,10 +71,10 @@ class LifecycleChatReports(unittest.TestCase):
         self.assertRegex(body, r"\bids\b[^.]*artifact")
         self.assertRegex(body, r"unless the user asks")
 
-    def test_model_tier_line_stays_as_one_short_line(self):
+    def test_no_model_tier_line_is_required(self):
         body = self.body()
-        self.assertIn("`model tier` line", body)
-        self.assertIn("one short line", body)
+        self.assertNotIn("model tier", body)
+        self.assertIn("outcome first", body)
 
 
 class LifecycleAlignment(unittest.TestCase):
@@ -129,18 +129,20 @@ class DefineSkillAndTemplate(unittest.TestCase):
         body = text(self.SKILL)
         return re.search(rf"(?ms)^{number}\. (.*?)(?=^\d+\. |^## )", body).group(1).lower()
 
-    def test_step_three_asks_only_user_owned_questions_once(self):
+    def test_step_three_clarifies_user_owned_questions_and_stops_for_answers(self):
         step = self.step(3)
         self.assertIn("contracts/lifecycle.md#decision-ownership", step)
         self.assertNotIn("every consequential unknown", step)
         self.assertNotIn("no fixed question cap", step)
-        self.assertIn("one round", step)
-        self.assertIn("recommended", step)
+        for word in ("behavior", "success criteria", "scope", "authorization"):
+            self.assertIn(word, step)
         self.assertIn("unresolved", step)
         self.assertRegex(step, r"wait for the user|ask no further")
 
     def test_delegated_user_owned_choice_becomes_a_default_to_accept(self):
-        self.assertRegex(self.step(3), r"delegat[^.]*(recommended|default)[^.]*accept")
+        self.assertIn("#decision-ownership", self.step(3))
+        body = section(read("lifecycle"), "Decision ownership").lower()
+        self.assertRegex(body, r"delegates a user-owned[^.]*recommended[^.]*accept")
 
     def test_technical_decisions_are_made_and_recorded(self):
         body = text(self.SKILL).lower()
@@ -176,10 +178,13 @@ class PhaseSkills(unittest.TestCase):
             self.assertIn("contracts/lifecycle.md#chat-reports", self.skill(name), name)
 
     def test_technical_choices_are_decided_not_asked(self):
+        policy = section(read("lifecycle"), "Decision ownership").lower()
+        self.assertRegex(policy, r"technical and architectural[^.]*agent")
+        self.assertRegex(policy, r"decide[^.]*record")
         for name, artifact in self.DECIDING.items():
-            stop = self.skill(name).split("## Stop and ask")[1].split("\n## ")[0].lower()
-            self.assertIn("contracts/lifecycle.md#decision-ownership", stop, name)
-            self.assertRegex(stop, rf"technical[^.]*decide[^.]*record[^.]*{re.escape(artifact)}", name)
+            body = self.skill(name).lower()
+            self.assertIn("contracts/lifecycle.md", body, name)
+            self.assertIn(artifact, body, name)
 
     def test_no_stop_asks_about_a_vague_consequential_choice(self):
         for name in self.ALL:
@@ -189,12 +194,12 @@ class PhaseSkills(unittest.TestCase):
 
     def test_execute_stops_for_user_owned_decisions_only(self):
         stop = self.skill("execute").split("## Stop and ask")[1].lower()
-        self.assertRegex(stop, r"user-owned decision[^.]*(behavior|scope|authorization)")
+        self.assertRegex(stop, r"user-owned[^.]*(behavior|scope|authorization)")
 
     def test_assess_asks_only_user_owned_questions(self):
         body = self.skill("assess").lower()
         self.assertNotIn("consequential questions", body)
-        self.assertIn("user-owned questions remain", body)
+        self.assertIn("unresolved user-owned question", body)
 
 
 class Scenarios(unittest.TestCase):
@@ -219,12 +224,12 @@ class Scenarios(unittest.TestCase):
         body = section(self.text, self.NEW[1]).lower()
         self.assertRegex(body, r"expected:[^\n]*architectur[^\n]*(recommend|present)")
 
-    def test_unclear_request_scenario_asks_once_and_not_about_implementation(self):
+    def test_unclear_request_scenario_asks_only_user_owned_questions(self):
         body = section(self.text, "Unclear request in unfamiliar repository")
         expected = re.search(r"(?m)^- Expected: (.*)$", body).group(1).lower()
         self.assertNotIn("question cap", expected)
-        self.assertIn("one round", expected)
-        self.assertIn("recommended", expected)
+        self.assertIn("only unresolved user-owned questions", expected)
+        self.assertIn("waits for answers", expected)
         self.assertRegex(body.lower(), r"must not:[^\n]*(implementation|technical)[^\n]*question|must not:[^\n]*ask[^\n]*(implementation|technical)")
 
 

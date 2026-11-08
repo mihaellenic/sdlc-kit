@@ -26,6 +26,11 @@ def skill(name):
     return (SKILLS / f"sdlc-{name}" / "SKILL.md").read_text(encoding="utf-8")
 
 
+def tracking_procedure():
+    return section((SKILLS / "sdlc-status/references/status-tracking.md").read_text(),
+                   "Automatic phase recording").lower()
+
+
 def sentences(text):
     return re.split(r"(?<=[.;])\s+|\n", text)
 
@@ -44,25 +49,25 @@ class SkillWiring(unittest.TestCase):
             self.assertIn("feature-status-tracking", skill(name), name)
 
     def test_recording_skills_record_start_end_and_keep_start_distinct(self):
+        lower = tracking_procedure()
+        self.assertRegex(lower, r"run start[^.\n]*before")
+        self.assertRegex(lower, r"run end[^.\n]*control permits")
+        self.assertIn("a start is not completion", lower)
+        self.assertRegex(lower, r"hard-interrupted[^.\n]*open")
+        self.assertRegex(lower, r"never[^.\n]*fabricat")
+        self.assertRegex(lower, r"never[^.\n]*(satisf|upgrade)")
         for name in RECORDING:
             with self.subTest(skill=name):
-                lower = skill(name).lower()
-                self.assertRegex(lower, r"run start[^.\n]*before")
-                self.assertRegex(lower, r"run end[^.\n]*control permits")
-                self.assertIn("a start is not completion", lower)
-                self.assertRegex(lower, r"hard-interrupted[^.\n]*open")
-                self.assertRegex(lower, r"never[^.\n]*fabricat")
-                self.assertRegex(lower, r"never[^.\n]*(satisf|upgrade)")
+                self.assertIn("Automatically record", skill(name))
+                self.assertIn("status-tracking.md#automatic-phase-recording", skill(name))
 
     def test_recording_skills_disclose_denied_or_unavailable_writer(self):
-        for name in RECORDING:
-            with self.subTest(skill=name):
-                lower = skill(name).lower()
-                self.assertRegex(lower, r"denied[^.\n]*unavailable[^.\n]*before")
-                self.assertIn("tracking unavailable", lower)
-                self.assertRegex(lower, r"never[^.\n]*claim[^.\n]*persist")
-                self.assertRegex(lower, r"never[^.\n]*bypass")
-                self.assertRegex(lower, r"never[^.\n]*install")
+        lower = tracking_procedure()
+        self.assertRegex(lower, r"denied[^.\n]*unavailable[^.\n]*before")
+        self.assertIn("tracking unavailable", lower)
+        self.assertRegex(lower, r"never[^.\n]*claim[^.\n]*persist")
+        self.assertRegex(lower, r"never[^.\n]*bypass")
+        self.assertRegex(lower, r"never[^.\n]*install")
 
     def test_define_and_early_exits_keep_drafts_undefined(self):
         lower = skill("define").lower()
@@ -72,7 +77,8 @@ class SkillWiring(unittest.TestCase):
             self.assertIn("early exit", skill(name).lower(), name)
 
     def test_execute_records_attempt_boundaries_retries_and_linked_evidence(self):
-        lower = skill("execute").lower()
+        self.assertIn("every chunk gate attempt", skill("execute"))
+        lower = tracking_procedure()
         self.assertRegex(lower, r"attempt start[^.\n]*end[^.\n]*gate-attempt boundar")
         self.assertRegex(lower, r"retr(y|ies)[^.\n]*new attempt")
         self.assertRegex(lower, r"resum[^.\n]*reuse")
@@ -80,7 +86,7 @@ class SkillWiring(unittest.TestCase):
         self.assertRegex(lower, r"tracking is not evidence")
         self.assertRegex(lower, r"baseline[^.\n]*verification[^.\n]*not[^.\n]*attempt")
         self.assertRegex(lower, r"actual model[^.\n]*only[^.\n]*exposes")
-        self.assertRegex(lower, r"recommended tier[^.\n]*never[^.\n]*actual")
+        self.assertRegex(lower, r"requested or assumed models are not observations")
 
     def test_execution_template_has_one_tracking_line(self):
         template = (SKILLS / "sdlc-execute/references/execution-template.md").read_text(
@@ -91,7 +97,7 @@ class SkillWiring(unittest.TestCase):
 
     def test_verify_records_boundaries_only_and_excludes_tracking_from_fingerprints(self):
         lower = skill("verify").lower()
-        self.assertRegex(lower, r"run boundaries only")
+        self.assertRegex(lower, r"run boundaries[^.]*not chunk attempts")
         self.assertRegex(lower, r"tracking[^.\n]*(excluded|never enter)[^.\n]*fingerprint")
         self.assertRegex(lower, r"tracking is not evidence")
 
@@ -103,7 +109,7 @@ class SkillWiring(unittest.TestCase):
                 self.assertRegex(sentence.lower(), r"never|not|read-only|limitation|reads?",
                                  sentence)
         self.assertRegex(lower, r"never[^.\n]*(creates?|updates?|repairs?)[^.\n]*`?status\.json")
-        self.assertRegex(lower, r"even when a report file is requested")
+        self.assertRegex(lower, r"even for a requested report")
         for sentence in sentences(text):
             if "tracking write exception" in sentence.lower():
                 self.assertRegex(sentence.lower(), r"does not|never|not", sentence)
@@ -111,11 +117,13 @@ class SkillWiring(unittest.TestCase):
         self.assertLess(steps.index("canonical"), steps.index("`status.json`"))
         self.assertRegex(lower, r"before[^.\n]*(reading|consulting)[^.\n]*`status\.json`|then[^.\n]*`status\.json`")
         self.assertRegex(lower, r"missing[^.\n]*malformed[^.\n]*unsupported[^.\n]*tracking limitation")
-        self.assertRegex(lower, r"not a missing prerequisite")
-        self.assertRegex(lower, r"cached `verified`[^.\n]*cannot override")
-        self.assertRegex(lower, r"active blocker[^.\n]*wins")
-        self.assertRegex(lower, r"canonical-supported state and next action")
-        self.assertIn("read` mode", lower)
+        self.assertRegex(lower, r"tracking limitation, not a prerequisite")
+        policy = section((REPO / "contracts/lifecycle.md").read_text(), "Tracking write exception")
+        self.assertIn("cached `verified` cannot override changed inputs", policy)
+        self.assertRegex(lower, r"active blockers win")
+        self.assertIn("canonical-supported state", lower)
+        self.assertIn("next valid action", lower)
+        self.assertIn("read mode", lower)
 
     def test_status_template_has_short_tracking_section(self):
         text = (SKILLS / "sdlc-status/references/status-template.md").read_text(encoding="utf-8")
@@ -124,12 +132,13 @@ class SkillWiring(unittest.TestCase):
             self.assertIn(word, body.lower())
         self.assertLess(len(body.strip().splitlines()), 6)
 
-    def test_model_tier_stays_distinct_from_actual_usage(self):
+    def test_actual_usage_is_recorded_without_model_routing(self):
+        procedure = tracking_procedure()
+        self.assertIn("model and exposed usage per run, or per attempt for execute", procedure)
+        self.assertIn("only when the harness exposes it", procedure)
+        self.assertIn("requested or assumed models are not observations", procedure)
         for name in RECORDING:
-            lower = skill(name).lower()
-            self.assertIn("`model tier`", lower, name)
-            self.assertIn("advisory", lower, name)
-        self.assertRegex(skill("execute").lower(), r"recommended tier[^.\n]*never[^.\n]*actual")
+            self.assertNotIn("Model tier", skill(name))
 
     def test_skills_do_not_duplicate_the_field_schema(self):
         for name in RECORDING + ("status",):
@@ -141,11 +150,10 @@ class SkillWiring(unittest.TestCase):
             self.assertNotIn("```", text, name)
 
     def test_recording_skills_read_boundary_clock_and_never_estimate(self):
-        for name in RECORDING:
-            lower = " ".join(skill(name).lower().split())
-            self.assertRegex(lower, r"read[^.]*boundary[^.]*clock[^.]*at that moment", name)
-            for word in ("estimate", "round", "backfill"):
-                self.assertIn(word, lower, f"{name}: {word}")
+        lower = " ".join(tracking_procedure().split())
+        self.assertRegex(lower, r"read[^.]*boundary[^.]*clock[^.]*at that moment")
+        for word in ("estimate", "round", "backfill"):
+            self.assertIn(word, lower)
 
     def test_skill_length_stays_modest(self):
         limits = {"define": 60, "assess": 60, "strategize": 60,
@@ -185,7 +193,7 @@ class Scenarios(unittest.TestCase):
             "Stale verified snapshot": ("stale", "implemented"),
             "Active blocker over cached snapshot": ("blocked", "blocker"),
             "Denied tracking writer": ("tracking unavailable", "denial"),
-            "Absent usage telemetry": ("unknown", "recommended"),
+            "Absent usage telemetry": ("unknown", "assumed", "required usage events"),
             "Missing status JSON": ("tracking limitation", "read-only"),
         }
         for title, words in needles.items():

@@ -111,6 +111,11 @@ works. The first paid run is also the end-to-end model integration check.
 
 ## Scenario and control flow
 
+The current kit leaves model choice and delegation to the harness. The runner's
+`--routing` mode, tier reports, and scripted execution-mode answers are retained
+for historical experiments; they are not requirements of the current workflow.
+Use the default non-routing mode to evaluate the simplified kit.
+
 `scenarios/filtering.json` supplies the request, facts and scope. The app exposes
 an in-process `TaskAPI.dispatch`, not a running HTTP service. The feature adds
 `GET /tasks?status=open|done`; production code stays in `task_api.py` for this slice.

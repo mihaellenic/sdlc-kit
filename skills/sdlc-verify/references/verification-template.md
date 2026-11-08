@@ -8,7 +8,6 @@
 - Source revision: <revision or none>
 - Dependencies: definition.md v<n>; execution.md v<n>; assessment.md / strategy.md v<n> (or recorded skip)
 - Deliberate skips: <none, or phase, reason, as recorded in the definition>
-- Model tier: <tier, one-line reason, applied | not applied>
 
 ## Scope of this verification
 
@@ -56,13 +55,7 @@ Required for high risk; one record per affected risk. Write "not required (risk:
   - Outcome: <verified | failed | blocked | unverified>
   - Limitation: <what the review did not cover>
 
-## Process claims
-
-- Test-first order or chronology: <not established | recorded observation>. Checkboxes and files are not evidence of it.
-
-## Waivers
-
-- <none | item, user-accepted risk, outcome stays unverified>
+Record user-accepted waivers only when present; they do not upgrade evidence. Do not assert unsupported process or chronology claims.
 
 ## Limits
 

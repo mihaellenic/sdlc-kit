@@ -215,7 +215,7 @@ class AdapterTrackingSection(unittest.TestCase):
                 self.assertRegex(low, r"unknown[^.]*reason")
                 self.assertRegex(low, r"never install")
                 self.assertRegex(low, r"bypass[^.]*denied|denied[^.]*bypass")
-                self.assertRegex(low, r"recommended tier[^.]*(not|never)[^.]*observed model")
+                self.assertRegex(low, r"record only exposed observations[^.]*never[^.]*requested or assumed model")
                 self.assertRegex(low, r"no native[^.]*(support|telemetry)[^.]*claimed")
                 self.assertRegex(low, r"runtime behavior[^.]*untested|untested[^.]*runtime")
                 for claim in ("natively supports", "supports tracking natively", "exposes token"):
