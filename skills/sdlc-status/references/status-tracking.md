@@ -6,17 +6,6 @@
 
 Snapshots and events are caller-supplied facts. The helper checks shape, identity, and consistency of those facts; it does not read artifacts, git state, clocks, or telemetry, and it does not certify canonical evidence, approval, completion, or verification. Canonical artifacts still win under State precedence.
 
-## Automatic phase recording
-
-Define, assess, strategize, execute, and verify automatically maintain the selected feature's record; this is not an opt-in step. Follow the [record contract](../../../contracts/artifacts.md#feature-status-tracking) and [bounded write permission](../../../contracts/lifecycle.md#tracking-write-exception).
-
-1. Select the feature unambiguously and find its directory without mutation. Record run start before phase work; define starts after selecting its directory. Initialize missing tracking prospectively, never reconstructing history.
-2. Read each boundary clock at that moment; never estimate, round, or backfill timestamps. Missing clocks and telemetry stay unknown with reasons. Record snapshots when canonical facts change and at phase end.
-3. Execute records attempt start and end at actual gate-attempt boundaries. A retry is a new attempt; a resume of the same observation reuses IDs. Link evidence in `execution.md` by reference: tracking is not evidence. Baseline and verification checks are not gate attempts.
-4. Record the model and exposed usage per run, or per attempt for execute, using Recording the model below. Record actual model/usage only when the harness exposes it; requested or assumed models are not observations.
-5. Record run end when control permits, including drafts, blocked/failed results, and early exits. A start is not completion; a draft is not `defined`. A hard-interrupted run stays open: never fabricate an end. Only verify records a non-null phase validation outcome.
-6. If the writer is denied, unavailable, or not usable before feature selection, report “tracking unavailable” and continue permitted canonical work. Never claim persistence, bypass denial, install tooling, or use unsafe writes. Tracking never satisfies a gate or upgrades state. Status remains read-only, even when a report file is requested.
-
 ## Command line
 
 Run from any directory; quote paths with spaces. Use `-I -B` so no bytecode or local imports are involved.

@@ -119,7 +119,9 @@ class UpdateInstalled(unittest.TestCase):
         self.assertFalse(legacy.exists())
         self.assertEqual(helper.read_bytes(), original_helper)
         procedure = root / "skills/sdlc-status/references/status-tracking.md"
-        self.assertIn("## Automatic phase recording", procedure.read_text(encoding="utf-8"))
+        self.assertIn("## Recording the model", procedure.read_text(encoding="utf-8"))
+        phase = root / "skills/sdlc-define/SKILL.md"
+        self.assertIn("automatically record run start", phase.read_text(encoding="utf-8"))
 
     def test_existing_kit_without_manifest_is_adopted(self):
         root = self.home / ".claude"

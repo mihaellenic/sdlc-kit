@@ -18,7 +18,7 @@ Write only `strategy.md` and automatic tracking; never change source. Follow [li
 
 ## Tracking
 
-Automatically record this phase using the [tracking procedure](../sdlc-status/references/status-tracking.md#automatic-phase-recording) under the [Tracking write exception](../../contracts/lifecycle.md#tracking-write-exception), including drafts and early exits. The [record contract](../../contracts/artifacts.md#feature-status-tracking) defines events and fields.
+Once the feature is selected unambiguously and its directory found, automatically record run start before step 1 and run end when control permits, including drafts, blocked results, and early exits, through the [Tracking write exception](../../contracts/lifecycle.md#tracking-write-exception); fields and events are in [artifacts.md](../../contracts/artifacts.md#feature-status-tracking) and usage handling in [status-tracking.md](../sdlc-status/references/status-tracking.md). Read each boundary clock at that moment; never estimate, round, or backfill a timestamp ([guide](../sdlc-status/references/status-tracking.md#boundary-clocks-and-phase-outcomes)). Before the run end, record the model that did the work as a `usage` event ([recording the model](../sdlc-status/references/status-tracking.md#recording-the-model)). A start is not completion. A hard-interrupted run stays open: never fabricate an end. If the writer is denied, unavailable, or not usable before the feature is selected, say tracking unavailable; never claim it persisted, bypass the denial, or install anything. Tracking never satisfies a gate or upgrades state.
 
 ## Stop and ask
 

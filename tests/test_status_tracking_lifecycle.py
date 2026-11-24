@@ -26,9 +26,8 @@ def skill(name):
     return (SKILLS / f"sdlc-{name}" / "SKILL.md").read_text(encoding="utf-8")
 
 
-def tracking_procedure():
-    return section((SKILLS / "sdlc-status/references/status-tracking.md").read_text(),
-                   "Automatic phase recording").lower()
+def tracking_instructions(name):
+    return section(skill(name), "Tracking").lower()
 
 
 def sentences(text):
@@ -49,25 +48,27 @@ class SkillWiring(unittest.TestCase):
             self.assertIn("feature-status-tracking", skill(name), name)
 
     def test_recording_skills_record_start_end_and_keep_start_distinct(self):
-        lower = tracking_procedure()
-        self.assertRegex(lower, r"run start[^.\n]*before")
-        self.assertRegex(lower, r"run end[^.\n]*control permits")
-        self.assertIn("a start is not completion", lower)
-        self.assertRegex(lower, r"hard-interrupted[^.\n]*open")
-        self.assertRegex(lower, r"never[^.\n]*fabricat")
-        self.assertRegex(lower, r"never[^.\n]*(satisf|upgrade)")
         for name in RECORDING:
             with self.subTest(skill=name):
-                self.assertIn("Automatically record", skill(name))
-                self.assertIn("status-tracking.md#automatic-phase-recording", skill(name))
+                lower = tracking_instructions(name)
+                self.assertIn("automatically record", lower)
+                self.assertRegex(lower, r"run start[^.\n]*before")
+                self.assertRegex(lower, r"run end[^.\n]*control permits")
+                self.assertIn("a start is not completion", lower)
+                self.assertRegex(lower, r"hard-interrupted[^.\n]*open")
+                self.assertRegex(lower, r"never[^.\n]*fabricat")
+                self.assertRegex(lower, r"never[^.\n]*(satisf|upgrade)")
+                self.assertNotIn("#automatic-phase-recording", lower)
 
     def test_recording_skills_disclose_denied_or_unavailable_writer(self):
-        lower = tracking_procedure()
-        self.assertRegex(lower, r"denied[^.\n]*unavailable[^.\n]*before")
-        self.assertIn("tracking unavailable", lower)
-        self.assertRegex(lower, r"never[^.\n]*claim[^.\n]*persist")
-        self.assertRegex(lower, r"never[^.\n]*bypass")
-        self.assertRegex(lower, r"never[^.\n]*install")
+        for name in RECORDING:
+            with self.subTest(skill=name):
+                lower = tracking_instructions(name)
+                self.assertRegex(lower, r"denied[^.\n]*unavailable[^.\n]*before")
+                self.assertIn("tracking unavailable", lower)
+                self.assertRegex(lower, r"never[^.\n]*claim[^.\n]*persist")
+                self.assertRegex(lower, r"never[^.\n]*bypass")
+                self.assertRegex(lower, r"never[^.\n]*install")
 
     def test_define_and_early_exits_keep_drafts_undefined(self):
         lower = skill("define").lower()
@@ -77,8 +78,7 @@ class SkillWiring(unittest.TestCase):
             self.assertIn("early exit", skill(name).lower(), name)
 
     def test_execute_records_attempt_boundaries_retries_and_linked_evidence(self):
-        self.assertIn("every chunk gate attempt", skill("execute"))
-        lower = tracking_procedure()
+        lower = tracking_instructions("execute")
         self.assertRegex(lower, r"attempt start[^.\n]*end[^.\n]*gate-attempt boundar")
         self.assertRegex(lower, r"retr(y|ies)[^.\n]*new attempt")
         self.assertRegex(lower, r"resum[^.\n]*reuse")
@@ -97,7 +97,7 @@ class SkillWiring(unittest.TestCase):
 
     def test_verify_records_boundaries_only_and_excludes_tracking_from_fingerprints(self):
         lower = skill("verify").lower()
-        self.assertRegex(lower, r"run boundaries[^.]*not chunk attempts")
+        self.assertRegex(lower, r"run boundaries only")
         self.assertRegex(lower, r"tracking[^.\n]*(excluded|never enter)[^.\n]*fingerprint")
         self.assertRegex(lower, r"tracking is not evidence")
 
@@ -133,12 +133,15 @@ class SkillWiring(unittest.TestCase):
         self.assertLess(len(body.strip().splitlines()), 6)
 
     def test_actual_usage_is_recorded_without_model_routing(self):
-        procedure = tracking_procedure()
-        self.assertIn("model and exposed usage per run, or per attempt for execute", procedure)
-        self.assertIn("only when the harness exposes it", procedure)
-        self.assertIn("requested or assumed models are not observations", procedure)
         for name in RECORDING:
+            lower = tracking_instructions(name)
+            self.assertIn("`usage`", lower, name)
+            self.assertIn("recording-the-model", lower, name)
             self.assertNotIn("Model tier", skill(name))
+        self.assertIn("attempt-scoped", tracking_instructions("execute"))
+        guide = (SKILLS / "sdlc-status/references/status-tracking.md").read_text().lower()
+        self.assertIn("a model you merely requested", guide)
+        self.assertIn("if none is exposed", guide)
 
     def test_skills_do_not_duplicate_the_field_schema(self):
         for name in RECORDING + ("status",):
@@ -150,10 +153,12 @@ class SkillWiring(unittest.TestCase):
             self.assertNotIn("```", text, name)
 
     def test_recording_skills_read_boundary_clock_and_never_estimate(self):
-        lower = " ".join(tracking_procedure().split())
-        self.assertRegex(lower, r"read[^.]*boundary[^.]*clock[^.]*at that moment")
-        for word in ("estimate", "round", "backfill"):
-            self.assertIn(word, lower)
+        for name in RECORDING:
+            with self.subTest(skill=name):
+                lower = " ".join(tracking_instructions(name).split())
+                self.assertRegex(lower, r"read[^.]*boundary[^.]*clock[^.]*at that moment")
+                for word in ("estimate", "round", "backfill"):
+                    self.assertIn(word, lower)
 
     def test_skill_length_stays_modest(self):
         limits = {"define": 60, "assess": 60, "strategize": 60,

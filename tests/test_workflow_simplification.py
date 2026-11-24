@@ -52,7 +52,7 @@ class LeanWorkflow(unittest.TestCase):
         for phase in PHASES[:-1]:
             text = (ROOT / f"skills/sdlc-{phase}/SKILL.md").read_text()
             with self.subTest(phase=phase):
-                self.assertIn("Automatically record", text)
+                self.assertIn("automatically record", text.lower())
                 self.assertIn("status-tracking.md", text)
                 self.assertIn("tracking-write-exception", text)
         body = section(read("lifecycle"), "Tracking write exception")
@@ -73,6 +73,15 @@ class LeanWorkflow(unittest.TestCase):
         guide = (ROOT / "skills/sdlc-status/references/status-tracking.md").read_text()
         self.assertIn("## Recording the model", guide)
         self.assertRegex(guide, r"(?i)never.*estimate")
+
+    def test_assessment_names_checks_without_claiming_validation(self):
+        text = (ROOT / "skills/sdlc-assess/SKILL.md").read_text()
+        self.assertIn("Do not run them to claim results", text)
+        self.assertIn("never simulate output or claim it passed", text)
+
+    def test_numbered_tracking_procedure_is_not_required(self):
+        guide = (ROOT / "skills/sdlc-status/references/status-tracking.md").read_text()
+        self.assertNotIn("## Automatic phase recording", guide)
 
 
 if __name__ == "__main__":
