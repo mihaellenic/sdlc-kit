@@ -1,5 +1,6 @@
 """Local benchmark tests; no paid model requests."""
 import importlib.util
+import fnmatch
 import json
 import os
 from pathlib import Path
@@ -711,15 +712,80 @@ class OpenCodeUserAuthTests(unittest.TestCase):
                              [{'action': 'provider.use', 'resource': 'p', 'effect': 'allow'}])
 
 
+class PermissionProfileTests(unittest.TestCase):
+    """Policy-resource checks, not a replacement for the harness's shell scanner."""
+
+    def effect(self, resource):
+        effect = None
+        for rule in bench.profile('openai/example')['policies']:
+            pattern = rule['resource']
+            if rule['action'] == 'tool.use' and (
+                    fnmatch.fnmatchcase(resource, pattern) or
+                    (pattern.endswith(' *') and resource == pattern[:-2])):
+                effect = rule['effect']
+        return effect
+
+    def test_observed_shell_operations_are_allowed(self):
+        commands = (
+            "python3 -B -m unittest discover -s . -p 'test_*.py' -v",
+            'python3 -I -B -m unittest test_app',
+            'python3 -c "import task_api; print(task_api.TaskAPI().dispatch(\'GET\',\'/tasks\'))"',
+            'python3 -I -B .opencode/skills/sdlc-status/references/status_tracking.py read .sdlc/task-filtering',
+            'mkdir -p .sdlc/task-filtering',
+            'echo ---',
+            "find . -maxdepth 3 -not -path './.git/*' -type f",
+            'grep -E "workflow_state|phase"',
+            "awk '{print $1}'",
+            'pwd',
+            'cat .sdlc/task-filtering/status.json',
+        )
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(self.effect('shell:' + command), 'allow')
+        self.assertIn('Bash', bench.CLAUDE_ALLOWED.split(','))
+
+    def test_shell_access_does_not_depend_on_command_spelling(self):
+        # Policy matching only: these commands are never executed by this test.
+        for command in ('sed -n 1,20p task_api.py', '/usr/bin/python3 -B -m unittest',
+                        'custom-local-validator --check', 'git commit -am change',
+                        'curl https://example.com', 'rm scratch.json'):
+            with self.subTest(command=command):
+                self.assertEqual(self.effect('shell:' + command), 'allow')
+
+    def test_claude_file_approvals_are_workspace_relative(self):
+        allowed = bench.CLAUDE_ALLOWED.split(',')
+        self.assertIn('Read(/**)', allowed)
+        self.assertIn('Edit(/**)', allowed)
+        for tool in ('Read', 'Edit', 'Write'):
+            self.assertNotIn(tool, allowed)
+
+    def test_workspace_writers_are_allowed_but_pinned_kit_is_protected(self):
+        for tool in ('edit', 'write', 'patch'):
+            with self.subTest(tool=tool):
+                self.assertEqual(self.effect(tool + ':.sdlc/task-filtering/snapshot.json'), 'allow')
+                self.assertEqual(self.effect(tool + ':.opencode/skills/sdlc-define/SKILL.md'), 'deny')
+
+    def test_unrelated_capabilities_remain_denied(self):
+        for resource in ('subagent:delegate', 'webfetch:https://example.com',
+                         'websearch:query', 'execute:*',
+                         'external_directory:/private/elsewhere/*'):
+            with self.subTest(resource=resource):
+                self.assertEqual(self.effect(resource), 'deny')
+        self.assertEqual(bench.CLAUDE_DENIED, 'Edit(.claude/**),Write(.claude/**)')
+
+
 class RoutingProfileTests(unittest.TestCase):
     MODEL = 'openai/example'
     TIERS = {'low-cost': 'openai/small', 'standard': 'openai/example', 'frontier': 'openai/big'}
     OTHER = {'low-cost': 'ollama/small', 'standard': 'openai/example', 'frontier': 'openai/big'}
 
-    def test_default_profile_is_byte_identical_to_golden(self):
-        import hashlib
-        digest = hashlib.sha256(json.dumps(bench.profile(self.MODEL), sort_keys=True).encode()).hexdigest()
-        self.assertEqual(digest, '836ec323f2432d0af63958e64990dd3e1966e7a2dc86d7304876c33a2165f9d8')
+    def test_default_profile_keeps_non_permission_settings(self):
+        config = bench.profile(self.MODEL)
+        self.assertEqual(config['model'], self.MODEL)
+        self.assertFalse(config['snapshots'])
+        self.assertEqual(config['compaction'], {'auto': False})
+        self.assertEqual(config['permissions'], [{'action': '*', 'resource': '*', 'effect': 'allow'}])
+        self.assertEqual(set(config['agents']), {'benchmark', 'scenario-user'})
 
     def test_routing_profile_differs_only_by_the_documented_additions(self):
         import copy
@@ -747,7 +813,7 @@ class RoutingProfileTests(unittest.TestCase):
                       bench.profile(self.MODEL, self.TIERS)['policies'])
         self.assertFalse([p for p in bench.profile(self.MODEL)['policies'] if 'subagent' in json.dumps(p)])
 
-    def test_shell_allowlist_is_identical(self):
+    def test_local_tool_permissions_are_identical(self):
         def shell(config):
             return [p for p in config['policies'] if p['resource'].startswith(('shell:', 'edit:.opencode'))]
         self.assertEqual(shell(bench.profile(self.MODEL, self.TIERS)), shell(bench.profile(self.MODEL)))
