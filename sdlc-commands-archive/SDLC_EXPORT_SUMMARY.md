@@ -4,7 +4,7 @@
 
 **Archive**: `sdlc-commands-package.tar.gz`
 **Size**: 77 KB (compressed)
-**Location**: `/Users/miha/Projects/mcpaas/`
+**Location**: the original project repository
 **Extracted folder**: `sdlc-commands-export/`
 
 ## What's Included
